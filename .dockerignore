@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+.venv
+venv
+**/__pycache__
+.pytest_cache
+.coverage
+htmlcov
+data/raw
+data/downloads
+pgdata
+*.dump
+*.backup
+*.pgdump
+*.sql.gz

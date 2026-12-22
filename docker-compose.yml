@@ -1,0 +1,79 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: vulndesk_dev
+      POSTGRES_USER: vulndesk_dev
+      POSTGRES_PASSWORD: ${VULNDESK_DB_PASSWORD:?Run python scripts/setup_env.py}
+    volumes:
+      - dev_db_data:/var/lib/postgresql/data
+    networks: [dev_net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  app:
+    build: .
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: vulndesk_dev
+      DB_USER: vulndesk_dev
+      DB_PASSWORD: ${VULNDESK_DB_PASSWORD:?Run python scripts/setup_env.py}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [dev_net]
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).close()"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+      start_period: 10s
+
+  test-db:
+    image: postgres:16
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: vulndesk_test
+      POSTGRES_USER: vulndesk_test
+      POSTGRES_PASSWORD: ${VULNDESK_TEST_DB_PASSWORD:?Run python scripts/setup_env.py}
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks: [test_net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  test:
+    build: .
+    profiles: ["test"]
+    environment:
+      DB_HOST: test-db
+      DB_PORT: "5432"
+      DB_NAME: vulndesk_test
+      DB_USER: vulndesk_test
+      DB_PASSWORD: ${VULNDESK_TEST_DB_PASSWORD:?Run python scripts/setup_env.py}
+      VULNDESK_REQUIRE_DB: "1"
+      PYTEST_ADDOPTS: "-p no:cacheprovider"
+    depends_on:
+      test-db:
+        condition: service_healthy
+    networks: [test_net]
+    command: ["python", "-m", "pytest", "-q"]
+
+volumes:
+  dev_db_data:
+
+networks:
+  dev_net:
+  test_net:
+    internal: true
