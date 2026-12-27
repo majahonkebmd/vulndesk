@@ -65,3 +65,7 @@ M2 retains the ten M1 decisions and makes their target enforcement explicit. The
 - Canonicalize valid CVSS v3.1 base metrics and independently cross-check their score; preserve missing values and distinguish external KEV dates from internal ticket deadlines.
 - Seed one coherent verified snapshot per database. Batch insert all eight catalog relations transactionally; record the bundle and manifest digests in a separate metadata schema, refuse mixed/untracked data and verify count consistency on replay. Append 008 without modifying any applied M3 migration.
 - Demo data is fictional, deterministic except salted credential hashes, and local-only. Synthetic catalog sources are test-only. A demo replay never resets an existing account or mutates inventory.
+
+## M5 authorization implementation
+
+Use a separate restricted web login and technical digest-only session table; a 30-minute idle and 12-hour absolute expiration; server-side session revocation; transaction-local session digest resolved to an active actor. RLS covers all 15 public relations; catalog and workflow tables are read-only at M5. Serialize admin eligibility changes via an advisory transaction lock. M7 will use the documented user→team→finding→ticket order for workflow mutations. No existing base relation or applied migration was changed. See [M5 implementation](m5_auth_isolation.md).

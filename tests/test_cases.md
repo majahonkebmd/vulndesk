@@ -37,3 +37,7 @@ Use deterministic fictional teams A/B, viewer and analyst per team, pending and 
 ## Result evidence template
 
 For each execution, record case ID, fixed inputs, command, expected, actual, pass/fail, environment/commit and artifact location. No pass/fail claim is made until a test has actually run.
+
+## M5 implemented test evidence (runtime pending)
+
+`test_m5_setup.py` verifies creation and additive configuration upgrade (3 offline tests passed). `test_m5_auth.py` exercises actual restricted-role grants and RLS, account approval, lockout, logout, session expiry, CSRF and administration on the isolated PostgreSQL test profile. M5 runtime cases remain pending until the actual Docker pytest run is recorded. Follow-up M6–M8 UI and workflow tests remain planned.

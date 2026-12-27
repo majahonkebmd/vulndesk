@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}VulnDesk{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='auth.css') }}">
+</head>
+<body>
+<header><a class="brand" href="{{ url_for('home') }}">VulnDesk</a>
+<nav>{% if g.actor %}<span>{{ g.actor.username }} · {{ g.actor.role }}</span>
+{% if g.actor.role == 'admin' %}<a href="{{ url_for('admin.index') }}">Administration</a>{% endif %}
+<form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary">Sign out</button></form>
+{% elif config.SECRET_KEY %}<a href="{{ url_for('auth.login') }}">Sign in</a><a href="{{ url_for('auth.register') }}">Register</a>{% endif %}</nav></header>
+<main>{% block content %}{% endblock %}</main>
+</body></html>

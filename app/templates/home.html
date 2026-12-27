@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<section class="panel"><h1>Welcome, {{ g.actor.username }}</h1>
+<p>Your role: <strong>{{ g.actor.role }}</strong></p>
+<h2>Authorized teams</h2>
+<ul>{% for team in teams %}<li>{{ team.name }}</li>{% else %}<li>No team assigned.</li>{% endfor %}</ul>
+{% if g.actor.role == 'admin' %}<a class="button" href="{{ url_for('admin.index') }}">Manage accounts and teams</a>{% endif %}
+</section>{% endblock %}

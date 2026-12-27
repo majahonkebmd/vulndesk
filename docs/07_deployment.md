@@ -6,7 +6,7 @@ M0 uses the Docker Compose CLI plugin with independent development and test netw
 - `db` — PostgreSQL 16; development data stored in the named `dev_db_data` volume; no published host port.
 - `test` / `test-db` — explicit test profile; independent credentials and network; PostgreSQL data stored in disposable tmpfs.
 
-Run `python scripts/setup_env.py` to generate local credentials; it refuses to overwrite an existing .env. To change the HTTP port, edit APP_PORT in .env and use the corresponding URL.
+Run `python scripts/setup_env.py` to generate local credentials; it appends missing secrets without overwriting existing .env values. To change the HTTP port, edit APP_PORT in .env and use the corresponding URL.
 
 ## Windows setup troubleshooting
 
@@ -27,11 +27,12 @@ This PATH change affects only the current terminal. Start Docker Desktop and ver
 
 ```bash
 docker compose version
+python scripts/setup_env.py
+docker compose --profile migrate run --rm --build migrate
 docker compose up --build -d --wait
 docker compose ps
 docker compose exec app python -m scripts.check_env
-docker compose exec app python -m scripts.migrate
-docker compose exec app python -m scripts.migrate --check
+docker compose --profile migrate run --rm migrate python -m scripts.migrate --check
 docker compose --profile test run --rm --build test
 ```
 
@@ -54,7 +55,7 @@ Removing test-db clears only disposable test data. A regular development shutdow
 
 If an existing development volume has been initialized, changing the environment password alone does not rotate the database user's stored password. Do not delete a valuable volume to fix credentials. Use PostgreSQL's administrative password rotation process or intentionally initialize a new disposable development environment.
 
-The M0 service is strictly a local development environment. Production service roles, authentication, session security and data seeding will be introduced in subsequent milestones. Bootstrapping and migration verification are documented in [M3 schema](m3_schema.md).
+This is strictly a local development environment. M5 introduces restricted web credentials and authentication. See the [M5 upgrade procedure](m5_auth_isolation.md) before upgrading an existing M4 volume. The owner-only migration and seed services remain independent of Flask.
 
 ## M4 snapshot import
 

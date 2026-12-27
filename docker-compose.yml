@@ -21,8 +21,10 @@ services:
       DB_HOST: db
       DB_PORT: "5432"
       DB_NAME: vulndesk_dev
-      DB_USER: vulndesk_dev
-      DB_PASSWORD: ${VULNDESK_DB_PASSWORD:?Run python scripts/setup_env.py}
+      DB_USER: vulndesk_web
+      DB_PASSWORD: ${VULNDESK_WEB_DB_PASSWORD:?Run python scripts/setup_env.py}
+      VULNDESK_SESSION_SECRET: ${VULNDESK_SESSION_SECRET:?Run python scripts/setup_env.py}
+      VULNDESK_SECURE_COOKIE: ${VULNDESK_SECURE_COOKIE:-0}
     depends_on:
       db:
         condition: service_healthy
@@ -35,6 +37,22 @@ services:
       timeout: 6s
       retries: 12
       start_period: 10s
+
+  migrate:
+    build: .
+    profiles: ["migrate"]
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: vulndesk_dev
+      DB_USER: vulndesk_dev
+      DB_PASSWORD: ${VULNDESK_DB_PASSWORD:?Run python scripts/setup_env.py}
+      VULNDESK_WEB_DB_PASSWORD: ${VULNDESK_WEB_DB_PASSWORD:?Run python scripts/setup_env.py}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [dev_net]
+    command: ["python", "-m", "scripts.provision_web"]
 
   seed:
     build: .
@@ -79,6 +97,8 @@ services:
       DB_NAME: vulndesk_test
       DB_USER: vulndesk_test
       DB_PASSWORD: ${VULNDESK_TEST_DB_PASSWORD:?Run python scripts/setup_env.py}
+      VULNDESK_WEB_DB_PASSWORD: ${VULNDESK_TEST_WEB_DB_PASSWORD:?Run python scripts/setup_env.py}
+      VULNDESK_SESSION_SECRET: ${VULNDESK_TEST_SESSION_SECRET:?Run python scripts/setup_env.py}
       VULNDESK_REQUIRE_DB: "1"
       PYTEST_ADDOPTS: "-p no:cacheprovider"
     depends_on:

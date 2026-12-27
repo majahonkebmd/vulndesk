@@ -183,8 +183,8 @@ def test_migration_rollback(monkeypatch):
     def extra(name, sql):
         return name, sha256(sql.encode()).hexdigest(), sql
     monkeypatch.setattr(migrate,"load_migrations",lambda: migrations + [
-        extra("008_test_probe.sql", "CREATE TABLE public.m3_rollback_probe(id integer);"),
-        extra("009_test_fail.sql", "SELECT * FROM public.m3_nonexistent_table;"),
+        extra("090_test_probe.sql", "CREATE TABLE public.m3_rollback_probe(id integer);"),
+        extra("091_test_fail.sql", "SELECT * FROM public.m3_nonexistent_table;"),
     ])
     with db.connect() as connection:
         with pytest.raises(psycopg.errors.UndefinedTable):
