@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ item.ticket_id }} · VulnDesk{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('workflow.tickets') }}">Tickets</a></p>
+<h1>Ticket #{{ item.ticket_id }}</h1>
+<section class="panel"><dl class="facts"><div><dt>Finding</dt><dd><a href="{{ url_for('workflow.finding_detail',finding_id=item.finding_id) }}">{{ item.cve_id }} · {{ item.hostname }}</a></dd></div><div><dt>Team</dt><dd>{{ item.team_name }}</dd></div><div><dt>Status</dt><dd>{{ item.status|replace('_',' ')|title }}</dd></div><div><dt>Priority</dt><dd>P{{ item.priority }}</dd></div><div><dt>Internal due date</dt><dd>{{ item.due_date }}</dd></div><div><dt>Opened by</dt><dd>{{ people.get(item.created_by,'Unknown') }}</dd></div><div><dt>Assignee</dt><dd>{{ people.get(item.assignee_id,'Unassigned') }}</dd></div><div><dt>Outcome</dt><dd>{{ item.resolution|replace('_',' ')|title if item.resolution else 'Pending' }}</dd></div>{% if item.closed_at %}<div><dt>Closed</dt><dd>{{ item.closed_at }}</dd></div>{% endif %}</dl>
+<p class="muted">Internal SLA deadline is separate from external KEV deadlines. Closed tickets cannot be reopened.</p></section>
+{% set admin=g.actor.role=='admin' %}{% set writer=g.actor.role in ['admin','analyst'] %}{% set work=admin or (g.actor.role=='analyst' and item.assignee_id==g.actor.user_id) %}
+{% if writer %}
+<section class="panel"><h2>Actions</h2>
+{% if item.status=='open' and g.actor.role=='analyst' %}
+<form method="post" action="{{ url_for('workflow.ticket_action',ticket_id=item.ticket_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="claim"><button>Claim ticket</button></form>
+{% endif %}
+{% if admin and item.status!='closed' %}
+<form method="post" action="{{ url_for('workflow.ticket_action',ticket_id=item.ticket_id) }}" class="actions"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="{{ 'assign' if item.status=='open' else 'reassign' }}"><label>{{ 'Assign' if item.status=='open' else 'Reassign' }} to active analyst<select name="assignee_id" required><option value="">Choose analyst</option>{% for person in eligible if person.user_id!=item.assignee_id %}<option value="{{ person.user_id }}">{{ person.username }}</option>{% endfor %}</select></label><button>{{ 'Assign' if item.status=='open' else 'Reassign' }}</button></form>
+{% endif %}
+{% if work and item.status=='claimed' %}
+<form method="post" action="{{ url_for('workflow.ticket_action',ticket_id=item.ticket_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="start"><button>Start work</button></form>
+{% elif work and item.status=='in_progress' %}
+<form method="post" action="{{ url_for('workflow.ticket_action',ticket_id=item.ticket_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="resolve"><label>Resolution review note<textarea name="note" maxlength="2000" required rows="3"></textarea></label><button>Mark resolved</button></form>
+{% elif work and item.status=='resolved' %}
+<form method="post" action="{{ url_for('workflow.ticket_action',ticket_id=item.ticket_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="return"><label>Reason for returning to work<textarea name="note" maxlength="2000" required rows="3"></textarea></label><button class="secondary">Return to work</button></form>
+<hr><form method="post" action="{{ url_for('workflow.ticket_action',ticket_id=item.ticket_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="close">
+<p class="muted">Fixed requires a refreshed nonmatching finding, no current supported match and explicit verification. Missing criteria alone do not prove remediation. Accepted risk requires an administrator.</p>
+<label>Closure outcome<select name="resolution" required><option value="">Choose outcome</option><option value="fixed">Fixed (explicit review)</option>{% if admin %}<option value="accepted_risk">Accepted risk</option>{% endif %}</select></label>
+<label>Verification or risk-acceptance note<textarea name="note" maxlength="2000" required rows="3"></textarea></label><button>Close ticket</button></form>
+{% endif %}
+<hr><form method="post" action="{{ url_for('workflow.ticket_action',ticket_id=item.ticket_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="comment"><label>Comment<textarea name="note" maxlength="2000" required rows="3"></textarea></label><button>Add comment</button></form></section>
+{% endif %}
+<section class="panel"><div class="results-heading"><h2>Audit history</h2><span>{{ result.total }} event(s)</span></div>
+{% if result.rows %}<div class="table-scroll"><table><thead><tr><th>Time</th><th>Actor</th><th>Event</th><th>Details</th></tr></thead><tbody>{% for e in result.rows %}<tr><td>{{ e.created_at }}</td><td>{{ people.get(e.actor_id,'System') }}</td><td>{{ e.event_type|replace('_',' ')|title }}</td><td>{% if e.old_status or e.new_status %}{{ e.old_status or '—' }} → {{ e.new_status or '—' }}<br>{% endif %}{% if e.old_assignee_id or e.new_assignee_id %}{{ people.get(e.old_assignee_id,'Unassigned') }} → {{ people.get(e.new_assignee_id,'Unassigned') }}<br>{% endif %}{% if e.note %}<span class="version">{{ e.note }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">No historical events recorded.</p>{% endif %}
+{% set endpoint='workflow.ticket_detail' %}{% set params={'ticket_id':item.ticket_id} %}{% include 'pagination.html' %}</section>
+{% endblock %}

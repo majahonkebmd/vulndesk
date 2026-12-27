@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Findings · VulnDesk{% endblock %}
+{% block content %}
+<h1>Potential exposures</h1>
+<p class="muted">Stored records only. A supported match requires analyst review; a missing match is not proof of safety.</p>
+{% if g.actor.role in ['admin','analyst'] %}<section class="panel"><h2>Refresh matches</h2><form method="post" action="{{ url_for('workflow.refresh') }}" class="actions"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% if g.actor.role=='admin' %}<label>Target team<select name="team_id" required><option value="">Select team</option>{% for team in teams %}<option value="{{ team.team_id }}" {% if filters.team_id==team.team_id %}selected{% endif %}>{{ team.name }}</option>{% endfor %}</select></label>{% endif %}
+<button>Refresh stored-record matches</button></form></section>{% endif %}
+<section class="panel"><form method="get" class="filters">
+<label>Hostname or CVE<input name="q" value="{{ filters.q }}" maxlength="200"></label>
+{% if g.actor.role=='admin' %}<label>Team<select name="team_id"><option value="">All teams</option>{% for team in teams %}<option value="{{ team.team_id }}" {% if filters.team_id==team.team_id %}selected{% endif %}>{{ team.name }}</option>{% endfor %}</select></label>{% endif %}
+<label>Match<select name="current">{% for key,label in [('yes','Current matches'),('no','Nonmatching history'),('all','All findings')] %}<option value="{{ key }}" {% if filters.current==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>Status<select name="status"><option value="">All</option>{% for status in statuses %}<option value="{{ status }}" {% if filters.status==status %}selected{% endif %}>{{ status|replace('_',' ')|title }}</option>{% endfor %}</select></label>
+<label>Severity<select name="severity"><option value="">All</option>{% for severity in severities %}<option value="{{ severity }}" {% if filters.severity==severity %}selected{% endif %}>{{ severity|capitalize }}</option>{% endfor %}</select></label>
+<div class="filter-actions"><button>Filter</button><a href="{{ url_for('workflow.findings') }}">Clear</a></div></form></section>
+<section class="panel"><div class="results-heading"><h2>Prioritized findings</h2><span>{{ result.total }} result(s)</span></div>
+<p class="muted">Heuristic: KEV membership, CVSS v3.1, latest EPSS, criticality, then finding ID. Unknown scores sort last within their respective signal.</p>
+{% if result.rows %}<div class="table-scroll"><table><thead><tr><th>Asset / team</th><th>CVE</th><th>KEV</th><th>CVSS / severity</th><th>EPSS</th><th>Criticality</th><th>Match / status</th></tr></thead><tbody>
+{% for row in result.rows %}<tr><td><a href="{{ url_for('workflow.finding_detail',finding_id=row.finding_id) }}">{{ row.hostname }}</a><small>{{ row.team_name }}</small></td><td><a href="{{ url_for('catalog.detail',cve_id=row.cve_id) }}">{{ row.cve_id }}</a></td><td>{{ 'Listed' if row.in_kev else 'Not listed' }}</td><td>{{ row.cvss_score if row.cvss_score is not none else 'Unknown' }} <span class="tag severity-{{ row.severity }}">{{ row.severity|capitalize }}</span></td><td>{% if row.epss is not none %}{{ '%.4f'|format(row.epss*100) }}%<small>{{ row.score_date }}</small>{% else %}Unknown{% endif %}</td><td>{{ row.criticality }}</td><td>{{ 'Current match' if row.current_match else 'No supported match' }}<small>{{ row.status|replace('_',' ')|title }}</small></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="empty">No findings match your filters. Refresh your authorized team to evaluate stored inventory.</p>{% endif %}
+{% set endpoint='workflow.findings' %}{% set params=filters %}{% include 'pagination.html' %}</section>
+{% endblock %}

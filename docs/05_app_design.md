@@ -1,6 +1,6 @@
-# Application design (M5–M6)
+# Application design (M5–M7)
 
-The Flask factory in `app/__init__.py` registers the authentication, administration, inventory and catalog blueprints. The browser submits forms, routes validate inputs, repositories issue parameterized PostgreSQL commands, and templates present results. The owner-only seed/migration tools remain independent of HTTP requests.
+The Flask factory in `app/__init__.py` registers the authentication, administration, inventory, catalog and workflow blueprints. The browser submits forms, routes validate inputs, repositories issue parameterized PostgreSQL commands, and templates present results. The owner-only seed/migration tools remain independent of HTTP requests.
 
 ```mermaid
 flowchart LR
@@ -15,7 +15,7 @@ flowchart LR
 
 **Authentication:** Register as pending (no team); an administrator approves and assigns an eligible role/team. Argon2id verifies passwords. A successful login creates a new random session token; the browser has a signed cookie and the database holds only the digest. Every request loads the actor from the authoritative session and active user row. Idle sessions expire after 30 minutes, absolute lifetime is 12 hours. Logout revokes the database session. Session refresh is a short separate transaction; the subsequent route runs in its own transaction with transaction-local digest context. Invalid/expired sessions are cleared.
 
-**Authorization:** Flask route guards deny non-admin administration; RLS independently limits all base relations. Public catalog is read-only to approved accounts. Pending users see only the approval notice. Analysts can read and write own-team inventory; viewers read own team only; admins can read all teams and write inventory with explicit target team. Finding/ticket/event modification is withheld until M7 controlled workflow routines. The database provides no direct access to user passwords, session metadata, migration metadata or account mutations.
+**Authorization:** Flask route guards deny non-admin administration; RLS independently limits all base relations. Public catalog is read-only to approved accounts. Pending users see only the approval notice. Analysts can read and write own-team inventory; viewers read own team only; admins can read all teams and write inventory with explicit target team. Finding/ticket/event changes are available only through the M7 controlled routines; the web role still has no direct DML grants on those tables. The database provides no direct access to user passwords, session metadata, migration metadata or account mutations.
 
 **Error behavior:** Failed route operations roll back; duplicate, check, reference, not-null and permission failures map to generic safe messages. Unknown/locked/inactive/wrong-password logins use the same message. CSRF tokens are validated for all mutating requests; neither the role nor team is accepted as identity from client-supplied data.
 
@@ -23,4 +23,4 @@ flowchart LR
 
 **Catalog:** `/catalog/` is read-only to approved accounts. Literal search and fixed filters are bound parameters; correlated EXISTS predicates ensure one row per CVE/asset. Details join severity, KEV and latest dated EPSS and separately retrieve ranges and CWEs. Both lists use bounded deterministic pagination.
 
-Workflow screens remain M7 and dashboard/responsive usability work M8. See [M5 implementation and validation](m5_auth_isolation.md) and [M6 implementation](m6_inventory_catalog.md).
+**Workflow:** The Findings page refreshes supported product/version matches, ranks potential exposures and preserves historical findings. Ticket pages create, claim, assign, transition, close and comment through narrowly scoped database routines. A transaction-wide advisory lock shared with M5 admin eligibility changes and before-statement inventory triggers serializes mutations. Status/assignee changes and their audit events commit or roll back together. Views inherit RLS; viewers read but cannot mutate. Dashboard/responsive usability work remains M8. See [M7 implementation](m7_remediation_workflow.md). See [M5 implementation and validation](m5_auth_isolation.md) and [M6 implementation](m6_inventory_catalog.md).

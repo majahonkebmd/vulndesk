@@ -14,9 +14,9 @@ def main():
     print("PASS: Python source compiles",flush=True)
     sequence=next(ast.literal_eval(n.value) for n in ast.parse((ROOT/"scripts/migrate.py").read_text()).body
         if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=="MIGRATIONS" for t in n.targets))
-    assert len(sequence)==8 and sequence[-1]=="009_auth_isolation.sql"
-    assert len(list((ROOT/"db/schema").glob("*.sql")))==9 # includes earlier intentionally unused 006 file
-    print("PASS: M6 reuses M5 migration sequence; no new schema migration",flush=True)
+    assert len(sequence)>=8 and sequence[7]=="009_auth_isolation.sql"
+    assert all((ROOT/"db/schema"/name).is_file() for name in sequence[:8])
+    print("PASS: M6-era migration prefix retained",flush=True)
     for file in ("inventory_routes.py","catalog_routes.py"):
         source=(ROOT/"app/routes"/file).read_text()
         assert "require_roles" in source and "g.conn" in source

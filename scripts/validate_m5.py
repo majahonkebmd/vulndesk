@@ -24,7 +24,7 @@ def main():
     migration_source=ast.parse((ROOT/"scripts/migrate.py").read_text())
     sequence=next(ast.literal_eval(n.value) for n in migration_source.body if isinstance(n,ast.Assign)
                   and any(isinstance(t,ast.Name) and t.id=="MIGRATIONS" for t in n.targets))
-    assert sequence[-2:]==("008_seed_metadata.sql","009_auth_isolation.sql")
+    assert sequence[6:8]==("008_seed_metadata.sql","009_auth_isolation.sql")
     print("PASS: all 15 base relations covered by RLS; restricted role, fixed security-definer search paths, migration suffix")
     for base in ("app","scripts","tests"):
         for path in (ROOT/base).rglob("*.py"):
