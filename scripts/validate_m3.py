@@ -13,7 +13,8 @@ def main():
     sequence = next(ast.literal_eval(node.value) for node in tree.body
                     if isinstance(node, ast.Assign)
                     and any(isinstance(t, ast.Name) and t.id == "MIGRATIONS" for t in node.targets))
-    assert len(sequence) == len(set(sequence)) == 6 and tuple(sorted(sequence)) == sequence
+    assert len(sequence) >= 6 and len(sequence) == len(set(sequence)) and tuple(sorted(sequence)) == sequence
+    sequence = sequence[:6]  # M3 core prefix; later migrations append without changing applied SQL
     sql = "\n".join((ROOT / "db/schema" / name).read_text(encoding="utf-8") for name in sequence)
     assert not re.search(r"(?im)^\s*(DROP|TRUNCATE|DELETE)\b", sql)
     tables = dict(re.findall(r"CREATE TABLE public\.(\w+) \(\n(.*?)^\);", sql, re.M | re.S))

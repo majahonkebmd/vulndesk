@@ -57,3 +57,11 @@ M2 retains the ten M1 decisions and makes their target enforcement explicit. The
 - **D10 (risk and SLA):** retain the provisional ranking and P1–P4 = 7/14/30/90 calendar days. Priority and creation time immutable; store due date as a creation-time snapshot, not a value silently recomputed after later policy changes. Internal deadlines are distinct from KEV source due dates.
 
 **Next — M3:** implement SQL functions for canonical versions, tables, keys, checks and relation integrity and run real PostgreSQL integration tests; later milestones implement ingestion, RLS, and workflow transactions. See [M2 validation evidence](m2_validation.md) for the design-only test results.
+
+## M4 ingestion refinements (implemented and verified)
+
+- Default NVD subset: seven days per quarter during 2023–2025, not comprehensive coverage; expanded and pilot options are explicit. Use a fixed dated EPSS snapshot and record actual CWE, KEV and source metadata. Report actual counts, not a promised data volume.
+- Accept positive, flat OR application CPEs only when identity, attributes and numeric ranges are supported; preserve source-supported all-versions semantics. Skip unsupported/compound cases rather than broadening exposure.
+- Canonicalize valid CVSS v3.1 base metrics and independently cross-check their score; preserve missing values and distinguish external KEV dates from internal ticket deadlines.
+- Seed one coherent verified snapshot per database. Batch insert all eight catalog relations transactionally; record the bundle and manifest digests in a separate metadata schema, refuse mixed/untracked data and verify count consistency on replay. Append 008 without modifying any applied M3 migration.
+- Demo data is fictional, deterministic except salted credential hashes, and local-only. Synthetic catalog sources are test-only. A demo replay never resets an existing account or mutates inventory.

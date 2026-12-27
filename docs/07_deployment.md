@@ -55,3 +55,9 @@ Removing test-db clears only disposable test data. A regular development shutdow
 If an existing development volume has been initialized, changing the environment password alone does not rotate the database user's stored password. Do not delete a valuable volume to fix credentials. Use PostgreSQL's administrative password rotation process or intentionally initialize a new disposable development environment.
 
 The M0 service is strictly a local development environment. Production service roles, authentication, session security and data seeding will be introduced in subsequent milestones. Bootstrapping and migration verification are documented in [M3 schema](m3_schema.md).
+
+## M4 snapshot import
+
+After passing the test profile, fetch and prepare the public snapshot on the host, verify its compressed bundle/manifest, run the appended seed-metadata migration and use the one-shot read-only seed profile. See [M4 pipeline](m4_data_pipeline.md) for commands and replay acceptance. Do not load the fictional test fixture into development.
+
+M4 runtime result on Windows: 78 tests passed in 0.94s. Migration 008 was applied once, checksums matched, public snapshot loaded (31,677 catalog rows), and a second seed operation reported `already_imported` / `already_loaded`. See [M4 evidence](m4_data_pipeline.md).

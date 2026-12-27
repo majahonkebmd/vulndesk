@@ -10,9 +10,11 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 
 **M2 — Relational mapping and normalization: completed, statically validated locally, and merged in PR #4.** The 15-table target includes 20 foreign-key roles, explicit PostgreSQL types and integrity rules, candidate keys and functional-dependency analysis, including documented controlled physical/conditional normalization exceptions.
 
-**M3 — Database schema implementation: implemented and verified on Windows Docker.** Six explicitly ordered migrations define the 15 base relations, version functions, integrity rules and initial read views. No migrations run automatically on app startup. See [M3 implementation and verification](docs/m3_schema.md).
+**M3 — Database schema implementation: implemented, verified on Windows Docker and merged in PR #5.** Six explicitly ordered migrations define the 15 base relations, version functions, integrity rules and initial read views. No migrations run automatically on app startup. See [M3 implementation and verification](docs/m3_schema.md).
 
-**Next: M4 — Public vulnerability data ingestion.** Authorization, restricted database roles, and workflow enforcement remain later milestones.
+**M4 — Public vulnerability data ingestion: implemented and verified on Windows Docker.** All 78 tests passed in 0.94s; the real public catalog contains 8,049 CVEs and 31,677 catalog rows. The two-team fictional demo and exact replay checks passed. See [M4 data pipeline](docs/m4_data_pipeline.md).
+
+**Next: M5 — Authentication, authorization and restricted database access.**
 
 ### Design documentation
 
@@ -27,6 +29,8 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 - [Machine-readable schema contract](docs/schema_contract.json)
 - [M2 validation evidence](docs/m2_validation.md)
 - [M3 schema and validation](docs/m3_schema.md)
+- [M4 pipeline and validation](docs/m4_data_pipeline.md)
+- [Data snapshot instructions](data/README.md)
 
 To verify the design documentation without Docker, run:
 
@@ -34,6 +38,7 @@ To verify the design documentation without Docker, run:
 python scripts/validate_m1.py
 python scripts/validate_m2.py
 python scripts/validate_m3.py
+python scripts/validate_m4.py
 ```
 
 These checks are design-time checks, not database integration tests.
@@ -86,6 +91,22 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pytest -q
 ```
+
+### Load real public catalog data (M4)
+
+Run the fetch and preparation commands on the host. Only the compressed, verified result is used by the one-shot seed service.
+
+```bash
+python -m db.seed.fetch_data --sample quarterly --out data/raw/m4
+python -m db.seed.prepare_data --raw data/raw/m4 --out data/processed
+python -m db.seed.load_data --verify-only --bundle data/processed/catalog.json.gz --manifest data/processed/manifest.json
+docker compose up --build -d --wait
+docker compose exec app python -m scripts.migrate
+docker compose --profile seed run --rm --build seed --demo
+docker compose --profile seed run --rm seed
+```
+
+Run the Docker test profile first. The seed command with `--demo` prompts for a local-only password. Never reuse an important password. Rerunning the same verified snapshot is safe; different snapshots are rejected rather than mixed. Preserve the real bundle and manifest for submission. See the [data guide](data/README.md) for sample coverage and source details.
 
 ### Stop the development environment
 

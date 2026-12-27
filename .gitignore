@@ -23,6 +23,7 @@ pgdata/
 *.pgdump
 data/raw/
 data/downloads/
+data/processed/
 
 # Editor and operating-system files
 .vscode/
