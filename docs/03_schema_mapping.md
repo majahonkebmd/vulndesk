@@ -185,9 +185,9 @@ M3 retains the repository's original placeholder filenames (rather than renumber
 3. `003_vulnerability_data.sql`: vulnerability, CWE, KEV, classification, affected product, EPSS.
 4. `004_findings_and_assets.sql`: asset, software, finding, ticket, ticket event.
 5. `005_indexes_and_constraints.sql`: candidate-identity indexes, null-aware range uniqueness, and partial active-ticket integrity index. Preserve these even in benchmark baseline.
-6. `007_read_views.sql`: initial severity and latest EPSS views. `006_seed_support.sql` is reserved for M4 ingestion and not run yet. M7 extends risk/read models and implements transactional functions; M9 introduces performance-only indexes.
+6. `007_read_views.sql`: initial severity and latest EPSS views. `006_seed_support.sql` was a placeholder and remains unused. M7 extends risk/read models and implements transactional functions; M9 introduces performance-only indexes.
 
-The runner is explicit and non-destructive, never runs on ordinary startup, and rejects an unexpected migration history or changed applied checksum. See [M3 implementation and verification](m3_schema.md). No ordinary DROP TABLE CASCADE or automatic reset.
+M4 appends `008_seed_metadata.sql` for the technical import ledger; it leaves 006 unused rather than modifying the applied migration prefix. The runner is explicit and non-destructive, never runs on ordinary startup, and rejects an unexpected migration history or changed applied checksum. See [M3 implementation and verification](m3_schema.md). No ordinary DROP TABLE CASCADE or automatic reset.
 
 ## References
 

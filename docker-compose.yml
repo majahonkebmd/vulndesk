@@ -36,6 +36,23 @@ services:
       retries: 12
       start_period: 10s
 
+  seed:
+    build: .
+    profiles: ["seed"]
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: vulndesk_dev
+      DB_USER: vulndesk_dev
+      DB_PASSWORD: ${VULNDESK_DB_PASSWORD:?Run python scripts/setup_env.py}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [dev_net]
+    volumes:
+      - ./data/processed:/seed-data:ro
+    entrypoint: ["python", "-m", "db.seed.load_data"]
+
   test-db:
     image: postgres:16
     profiles: ["test"]

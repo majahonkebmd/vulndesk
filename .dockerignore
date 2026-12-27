@@ -9,6 +9,7 @@ venv
 htmlcov
 data/raw
 data/downloads
+data/processed
 pgdata
 *.dump
 *.backup
