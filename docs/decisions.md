@@ -58,7 +58,7 @@ M2 retains the ten M1 decisions and makes their target enforcement explicit. The
 
 **Next — M3:** implement SQL functions for canonical versions, tables, keys, checks and relation integrity and run real PostgreSQL integration tests; later milestones implement ingestion, RLS, and workflow transactions. See [M2 validation evidence](m2_validation.md) for the design-only test results.
 
-## M4 ingestion refinements (implementation awaiting live verification)
+## M4 ingestion refinements (implemented and verified)
 
 - Default NVD subset: seven days per quarter during 2023–2025, not comprehensive coverage; expanded and pilot options are explicit. Use a fixed dated EPSS snapshot and record actual CWE, KEV and source metadata. Report actual counts, not a promised data volume.
 - Accept positive, flat OR application CPEs only when identity, attributes and numeric ranges are supported; preserve source-supported all-versions semantics. Skip unsupported/compound cases rather than broadening exposure.

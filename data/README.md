@@ -33,3 +33,7 @@ python -m db.seed.load_data --verify-only --bundle data/processed/catalog.json.g
 Perform Docker tests and append the seed metadata migration before loading development data (see [M4 guide](../docs/m4_data_pipeline.md)). The seed profile mounts only processed data, read-only. It may prompt for a new local-only demonstration password.
 
 The data preparation scripts use the Python standard library. The database loader uses psycopg and Argon2id (in Docker requirements). The bundle contains no usernames, passwords or hashes. Fictional inventory is derived reproducibly from the accepted criteria at load time; the user's local demonstration password is salted and hashed separately.
+
+## Verified development snapshot (2026-12-27)
+
+The owner successfully fetched the quarterly sample and prepared, verified and imported the public bundle containing 8,049 CVEs, 4,074 supported affected-product criteria and 31,677 total catalog rows. Bundle SHA-256: `723122b1737a45a90c802c7193d73ff09f1616e9b27860961219321084da8325`. Save the actual local compressed file and matching manifest together; they are not committed here. Full row/skip counts and replay evidence are in [M4 validation](../docs/m4_data_pipeline.md).

@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-M3 was merged in PR #5 after **57 PostgreSQL tests passed** and the original six schema migrations and their checksums were verified. M4 adds an executable data pipeline, a compressed source-shaped synthetic fixture, manifest checks and database tests. The authoring workspace lacks access to raw public download endpoints and a PostgreSQL/Docker test runner; **live public collection and real database import are pending owner-side execution**. The committed fixture is fictional and never counts as public vulnerability intelligence.
+M3 was merged in PR #5 after **57 PostgreSQL tests passed** and the original six schema migrations and their checksums were verified. M4 adds an executable data pipeline, a compressed source-shaped synthetic fixture, manifest checks and database tests. The owner successfully ran the public collection, preparation, bundle verification, 78-test Docker suite, metadata migration and real development import on Windows on 2026-12-27. Exact replay and all six demonstration version checks passed. The committed fixture is fictional and never counts as public vulnerability intelligence.
 
 See [data README](../data/README.md) for source selection and paths. The 15 conceptual/public base tables remain unchanged. No migration SQL already applied in M3 is edited.
 
@@ -101,8 +101,67 @@ Fixture compressed SHA-256: `8b81f69ac2d9ab9243fa1013374b5f8bf54b4970d1fb87c4da4
 ## Acceptance gate
 
 - Offline source preparation and fixture check: **PASS**.
-- Live Docker integration suite: pending.
-- Real public bundle with actual source dates, count and skip evidence: pending.
-- Development seed and exact replay, verified reference match/nonmatch: pending.
+- Live Docker integration suite: **PASS — 78 passed in 0.94s**.
+- Real public bundle with measured row counts, skip totals and checksum: **PASS**. Source-specific release dates/hashes are retained in the owner's local manifest; the full manifest was not supplied in the terminal excerpt.
+- Development seed and exact replay, verified reference match/nonmatch: **PASS**.
+
+## Observed Windows runtime evidence — 2026-12-27
+
+Implementation commit: `8ada1762310274c01a88060aa9c02c69a719c9b8` (PR #6). Source: owner's supplied terminal log. The offline checker ran 16 tests, and the Docker profile reported:
+
+```text
+78 passed in 0.94s
+Applied: 008_seed_metadata.sql
+Schema migrations complete.
+All migrations applied; checksums match.
+```
+
+All 12 NVD window responses, CWE ZIP, KEV JSON and dated EPSS gzip downloaded successfully; raw manifest completed. Preparation and verify-only both reported the same verified public bundle checksum. The command used the default quarterly publication-date sample (2023–2025) and configured EPSS date 2026-05-14; CVE identifiers may include earlier years than their NVD publication dates. The source-specific metadata and actual source hashes remain in the local manifest. The real bundle is local and intentionally not committed.
+
+### Catalog counts (first import and exact replay)
+
+| Relation | Rows |
+| --- | ---: |
+| vendor | 748 |
+| product | 1,118 |
+| vulnerability | 8,049 |
+| cwe | 985 |
+| vulnerability_cwe | 8,627 |
+| kev_entry | 27 |
+| vuln_affected_product | 4,074 |
+| epss_score | 8,049 |
+| **Total public catalog rows** | **31,677** |
+
+Bundle SHA-256: `723122b1737a45a90c802c7193d73ff09f1616e9b27860961219321084da8325`
+
+### Recorded skip/reason counters
+
+| Counter | Count |
+| --- | ---: |
+| cpe_compound_or_negated_configuration | 21,147 |
+| cpe_duplicate_criterion | 4 |
+| cpe_no_configuration | 1,923 |
+| cpe_nonapplication_or_escaped | 12,585 |
+| cpe_platform_or_edition | 4,759 |
+| cpe_unsupported_bound | 174 |
+| cpe_unsupported_identity | 95 |
+| cpe_unsupported_version | 311 |
+| cvss_v31_missing | 246 |
+| cwe_duplicate_link | 1,544 |
+| cwe_placeholder_or_invalid_link | 751 |
+| cwe_unknown_id | 21 |
+| epss_outside_sample | 325,206 |
+| kev_outside_sample | 1,840 |
+| kev_ransomware_unknown | 21 |
+
+Counters refer to different units (e.g. configuration, criterion, link, CVE without metric, or out-of-sample enrichment row); do not sum them or infer a CVE-level rejection percentage. The supported affected-product count is below the aspirational 100,000-row target and intentionally conservative. The dataset is adequate for normal functional development; larger benchmark coverage is a separate future experiment.
+
+### Demonstration data and idempotence
+
+First import returned `status: imported`, `kind: public`, `demo_status: loaded`. Exact replay returned `status: already_imported` and `demo_status: already_loaded`, the same checksum and all eight identical catalog counts. Two fictional teams, six users, six assets and six software rows were created (20 operational rows total).
+
+All six actual PostgreSQL match cases agreed with expected results: for each team the supported version matched the reference CVE, a different numeric version did not match it, and the unsupported version was not automatically matched. The nonmatch is not proof of safety. No findings or tickets were fabricated. Early preparation before the raw manifest existed and invalid local demo password attempts failed safely; subsequent ordered collection and valid password confirmation succeeded without bypassing validation.
+
+M4 completion evidence is therefore recorded. Restricted access and actual application authentication remain M5, and complete workflow validation remains later work. The supplied logs did not independently expose the full source manifest or the exact database contents beyond reported counts/checksums and tested predicates.
 
 References: [NVD API](https://nvd.nist.gov/developers/vulnerabilities), [NVD API guidance](https://nvd.nist.gov/developers/start-here), [MITRE CWE downloads](https://cwe.mitre.org/data/downloads), [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), [FIRST EPSS data](https://www.first.org/epss/data), [FIRST CVSS v3.1 equations and rounding](https://www.first.org/cvss/v3-1/specification-document).

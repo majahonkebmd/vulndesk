@@ -12,9 +12,9 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 
 **M3 — Database schema implementation: implemented, verified on Windows Docker and merged in PR #5.** Six explicitly ordered migrations define the 15 base relations, version functions, integrity rules and initial read views. No migrations run automatically on app startup. See [M3 implementation and verification](docs/m3_schema.md).
 
-**M4 — Public vulnerability data ingestion: pipeline implemented; offline fixture validation passed.** Live PostgreSQL seed tests and actual public fetch/import are pending. See [M4 data pipeline](docs/m4_data_pipeline.md).
+**M4 — Public vulnerability data ingestion: implemented and verified on Windows Docker.** All 78 tests passed in 0.94s; the real public catalog contains 8,049 CVEs and 31,677 catalog rows. The two-team fictional demo and exact replay checks passed. See [M4 data pipeline](docs/m4_data_pipeline.md).
 
-**Next after M4 acceptance: M5 — Authentication, authorization and restricted database access.**
+**Next: M5 — Authentication, authorization and restricted database access.**
 
 ### Design documentation
 
