@@ -2,14 +2,16 @@
 
 VulnDesk is a database-driven vulnerability management and remediation tracking system for the Database Systems course. It will associate public vulnerability intelligence with fictional software inventories, identify potential matches and track remediation through a relational database. It does not scan live hosts or execute exploits.
 
-## Current milestone: M0 — Environment setup
+## Project status
 
-This milestone provides a Flask application factory, PostgreSQL connectivity, independent development/test environments and automated health checks. The ER model, database tables, seed pipeline, authentication and workflows are intentionally reserved for later milestones.
+**M0 — Environment setup: completed and verified.** The Windows Docker build, healthy development containers, PostgreSQL connectivity, six automated tests and container recreation passed. See [the verification evidence](docs/m0_environment.md) for versions, test results and limitations.
+
+**Next: M1 — Requirements analysis and conceptual design.** The ER model, database tables, seed pipeline, authentication and workflows are intentionally reserved for subsequent milestones.
 
 ### Requirements
 
 - Git
-- Docker Engine or Docker Desktop with Docker Compose v2
+- Docker Engine or Docker Desktop with the `docker compose` CLI plugin
 - Python 3.12 (for generating local configuration and optional host-side tests)
 
 ### Quick start
@@ -29,7 +31,7 @@ Visit [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health). The expected
 {"database":"connected","status":"healthy"}
 ```
 
-HTTP 503 means the database is unavailable or the configuration is invalid. No database port is published to the host. The application is bound to loopback for local development.
+On Windows PowerShell, check the endpoint with `Invoke-RestMethod http://127.0.0.1:8000/health` (the JSON above is the response, not a command). HTTP 503 means the database is unavailable or the configuration is invalid. No database port is published to the host. The application is bound to loopback for local development.
 
 ### Run tests
 
@@ -38,7 +40,7 @@ docker compose --profile test run --rm --build test
 docker compose --profile test rm -sf test-db
 ```
 
-The test service uses its own PostgreSQL container, database, credentials, network and disposable data directory. It does not use the development database. The integration test requires PostgreSQL 16; without explicit live DB configuration, host-side tests skip it.
+The verified M0 test result was **6 passed**. The test service uses its own PostgreSQL container, database, credentials, network and disposable data directory. It does not use the development database. The integration test requires PostgreSQL 16; without explicit live DB configuration, host-side tests skip it.
 
 To run only the host-side unit tests (optional):
 

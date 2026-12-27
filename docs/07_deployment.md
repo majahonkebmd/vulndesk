@@ -1,12 +1,27 @@
 # Development deployment
 
-M0 uses Docker Compose v2 with independent development and test networks:
+M0 uses the Docker Compose CLI plugin with independent development and test networks:
 
 - `app` — Python 3.12 and Flask; HTTP available on loopback only.
 - `db` — PostgreSQL 16; development data stored in the named `dev_db_data` volume; no published host port.
 - `test` / `test-db` — explicit test profile; independent credentials and network; PostgreSQL data stored in disposable tmpfs.
 
 Run `python scripts/setup_env.py` to generate local credentials; it refuses to overwrite an existing .env. To change the HTTP port, edit APP_PORT in .env and use the corresponding URL.
+
+## Windows setup troubleshooting
+
+Docker Desktop may be installed per-user, so its executable may not be available on PATH in an existing terminal. Locate the executable rather than reinstalling blindly. For a per-user installation at the following path, PowerShell users can run:
+
+```powershell
+$dockerBin = "$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin"
+if (Test-Path "$dockerBin\docker.exe") {
+    $env:Path += ";$dockerBin"
+}
+docker --version
+docker compose version
+```
+
+This PATH change affects only the current terminal. Start Docker Desktop and verify that `docker info` reports a running server before building. For a permanent fix, add the verified bin directory to the Windows user PATH and reopen the terminal.
 
 ## Startup and verification
 
@@ -17,6 +32,14 @@ docker compose ps
 docker compose exec app python -m scripts.check_env
 docker compose --profile test run --rm --build test
 ```
+
+On PowerShell, inspect the health response with:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
+```
+
+Actual Windows validation: Docker Engine 29.10.2, Compose v5.8.1, PostgreSQL 16.16, both development services healthy and 6 tests passed. See [M0 evidence](m0_environment.md).
 
 ## Shutdown and disposable test reset
 
