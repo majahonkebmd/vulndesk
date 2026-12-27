@@ -8,9 +8,11 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 
 **M1 — Requirements analysis and conceptual design: completed and statically validated.** The conceptual model, 14 functional and six non-functional requirements, data dictionary, rendered ER overview and requirement-to-test traceability are merged in PR #3. The design checker passed locally.
 
-**M2 — Relational mapping and normalization: design prepared and statically validated.** The 15-table target includes 20 foreign-key roles, explicit PostgreSQL types and integrity rules, candidate keys and functional-dependency analysis, including documented controlled physical/conditional normalization exceptions.
+**M2 — Relational mapping and normalization: completed, statically validated locally, and merged in PR #4.** The 15-table target includes 20 foreign-key roles, explicit PostgreSQL types and integrity rules, candidate keys and functional-dependency analysis, including documented controlled physical/conditional normalization exceptions.
 
-**Next: M3 — Database schema implementation.** Implement and test the target in PostgreSQL; M2 does not install application tables or implement authorization/workflows.
+**M3 — Database schema implementation: implemented and verified on Windows Docker.** Six explicitly ordered migrations define the 15 base relations, version functions, integrity rules and initial read views. No migrations run automatically on app startup. See [M3 implementation and verification](docs/m3_schema.md).
+
+**Next: M4 — Public vulnerability data ingestion.** Authorization, restricted database roles, and workflow enforcement remain later milestones.
 
 ### Design documentation
 
@@ -24,12 +26,14 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 - [Functional dependencies and normalization](docs/04_normalization.md)
 - [Machine-readable schema contract](docs/schema_contract.json)
 - [M2 validation evidence](docs/m2_validation.md)
+- [M3 schema and validation](docs/m3_schema.md)
 
 To verify the design documentation without Docker, run:
 
 ```bash
 python scripts/validate_m1.py
 python scripts/validate_m2.py
+python scripts/validate_m3.py
 ```
 
 These checks are design-time checks, not database integration tests.
@@ -49,6 +53,8 @@ python scripts/setup_env.py
 docker compose up --build -d --wait
 docker compose ps
 docker compose exec app python -m scripts.check_env
+docker compose exec app python -m scripts.migrate
+docker compose exec app python -m scripts.migrate --check
 ```
 
 Visit [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health). The expected response is:
@@ -59,6 +65,8 @@ Visit [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health). The expected
 
 On Windows PowerShell, check the endpoint with `Invoke-RestMethod http://127.0.0.1:8000/health` (the JSON above is the response, not a command). HTTP 503 means the database is unavailable or the configuration is invalid. No database port is published to the host. The application is bound to loopback for local development.
 
+The migration command is explicit, transactional and checksum-tracked; rerunning is safe with unchanged applied files. It does not delete existing data. The development health endpoint still indicates connectivity, not schema readiness; use the migration check to verify history.
+
 ### Run tests
 
 ```bash
@@ -66,7 +74,7 @@ docker compose --profile test run --rm --build test
 docker compose --profile test rm -sf test-db
 ```
 
-The verified M0 test result was **6 passed**. The test service uses its own PostgreSQL container, database, credentials, network and disposable data directory. It does not use the development database. The integration test requires PostgreSQL 16; without explicit live DB configuration, host-side tests skip it.
+The verified M0 test result was **6 passed**. M3 adds real PostgreSQL schema and catalog tests; the test suite migrates the isolated test database before running the M3 cases. Actual Windows Docker validation: **57 passed in 0.78s**, all six migrations applied, repeat migration was a no-op, and the migration ledger checksums matched. The test service uses its own PostgreSQL container, database, credentials, network and disposable data directory. It does not use the development database. The integration test requires PostgreSQL 16; without explicit live DB configuration, host-side tests skip it.
 
 To run only the host-side unit tests (optional):
 
@@ -92,8 +100,8 @@ This preserves the named development database volume. Do not run `docker compose
 | Path | Responsibility |
 | --- | --- |
 | `app/` | Flask application and PostgreSQL connectivity |
-| `db/` | Schema, seed and SQL query placeholders |
-| `scripts/` | Local environment creation and readiness checks |
+| `db/` | Versioned schema SQL plus future seed and SQL query placeholders |
+| `scripts/` | Local environment creation, migration runner and design/readiness checks |
 | `tests/` | Unit and integration tests |
 | `docs/` | Database design, implementation and deployment evidence |
 

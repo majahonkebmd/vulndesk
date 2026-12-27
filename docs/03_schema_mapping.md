@@ -176,13 +176,18 @@ Private application connection uses restricted non-owner role, no superuser/BYPA
 
 Parameterize every user-controlled value. Dynamic ordering/filter fields must come from finite server-side allowlist, not raw SQL strings. Query plans and timing measured later (M9).
 
-## 8. M3 DDL execution plan (explicit dependency order)
+## 8. M3 DDL implementation order
 
-1. Define immutable version parser and canonical-vector validator in 001 before any table referencing them in constraints or generated columns. Create catalog base vendor/product/vulnerability/cwe, then catalog descendants (KEV, classification, affected product, EPSS); team then app_user and asset; asset_software, finding, ticket, ticket_event.
-2. Create PKs, NOT NULL, FK actions, row checks, expression and null-aware key uniqueness plus **partial active-ticket integrity index**. Keep these even in benchmark baseline. Use 002 for any additional constraints; do not confuse integrity indexes with performance-only indexes.
-3. 004 initial read views for CVSS severity and latest EPSS. M7 extends risk view with one-row-per-finding joins; 005 adds workflow functions/triggers. 006 restricted roles/RLS in M5 and extensions in M7. Order explicitly by dependency rather than file glob.
-4. 003 secondary performance-only indexes deferred to M9 indexed evaluation. Keep both baseline and indexed conditions semantically identical.
-5. Fresh initialization explicit and non-destructive; use separate intentional reset for disposable database, not on normal restart. Existing empty SQL placeholders remain untouched until M3. No DROP TABLE CASCADE on ordinary startup.
+M3 retains the repository's original placeholder filenames (rather than renumbering historical paths). The explicit runner `python -m scripts.migrate` applies the following SQL, in a transaction, recording hashes in a separate metadata schema:
+
+1. `001_initial_schema.sql`: version parser, canonical-vector validator, range matcher, vendor and product.
+2. `002_users_and_roles.sql`: team and app_user. Restricted database roles/RLS remain M5.
+3. `003_vulnerability_data.sql`: vulnerability, CWE, KEV, classification, affected product, EPSS.
+4. `004_findings_and_assets.sql`: asset, software, finding, ticket, ticket event.
+5. `005_indexes_and_constraints.sql`: candidate-identity indexes, null-aware range uniqueness, and partial active-ticket integrity index. Preserve these even in benchmark baseline.
+6. `007_read_views.sql`: initial severity and latest EPSS views. `006_seed_support.sql` is reserved for M4 ingestion and not run yet. M7 extends risk/read models and implements transactional functions; M9 introduces performance-only indexes.
+
+The runner is explicit and non-destructive, never runs on ordinary startup, and rejects an unexpected migration history or changed applied checksum. See [M3 implementation and verification](m3_schema.md). No ordinary DROP TABLE CASCADE or automatic reset.
 
 ## References
 
