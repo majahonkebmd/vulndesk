@@ -54,3 +54,19 @@ For each execution, record case ID, fixed inputs, command, expected, actual, pas
 | catalog exact filters, detail, unknowns and pagination | CVE-01/02/03/04 |
 
 Six dependency-free validation tests passed; all nine new live test cases passed as part of the cumulative Windows Docker run (**113 passed in 3.43s**). Both development containers became healthy and PostgreSQL connectivity passed. See docs/m6_inventory_catalog.md.
+
+## M7 implemented test evidence (runtime pending)
+
+| Test | Requirements / cases |
+| --- | --- |
+| deduplicated refresh, bounds, repeat and no-match history | MATCH-01/02/03/04/05/06 |
+| risk order, dated EPSS, missing scores, scope | RISK-01/02/03/04 |
+| ticket creation, P1–P4 SLA, duplicate active ticket | TKT-01/02, AUDIT-01/02 |
+| concurrent claims and claim versus admin deactivation | TKT-03/06, CONC-01, ADMIN-03 |
+| full lifecycle, stale match, closure, re-exposure, comments | MATCH-07, TKT-04/05/09, AUDIT-01/04 |
+| admin assignment/reassignment and acceptance | TKT-06/08/09 |
+| missing context, forbidden DML and cross-team scope | MATCH-08, RLS-01/02/03/04, AUDIT-03/04 |
+| injected audit failure rolls back ticket and finding | TKT-07, CONC-02 |
+| Flask HTTP, CSRF, viewer access and escaped event notes | NFR-01/02, AUDIT-02/04 |
+
+Three dependency-free validation tests passed; 13 new live test cases are implemented and require Docker execution. M6 baseline is 113 passed in 3.43s.

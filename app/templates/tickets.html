@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Remediation tickets · VulnDesk{% endblock %}
+{% block content %}
+<h1>Remediation tickets</h1>
+<section class="panel"><form method="get" class="filters">
+<label>Hostname or CVE<input name="q" value="{{ filters.q }}" maxlength="200"></label>
+{% if g.actor.role=='admin' %}<label>Team<select name="team_id"><option value="">All teams</option>{% for team in teams %}<option value="{{ team.team_id }}" {% if filters.team_id==team.team_id %}selected{% endif %}>{{ team.name }}</option>{% endfor %}</select></label>{% endif %}
+<label>Status<select name="status"><option value="">All</option>{% for status in statuses %}<option value="{{ status }}" {% if filters.status==status %}selected{% endif %}>{{ status|replace('_',' ')|title }}</option>{% endfor %}</select></label>
+<label>Priority<select name="priority"><option value="">All</option>{% for n in range(1,5) %}<option value="{{ n }}" {% if filters.priority==n %}selected{% endif %}>P{{ n }}</option>{% endfor %}</select></label>
+<label>Assignment<select name="mine"><option value="">All</option><option value="yes" {% if filters.mine=='yes' %}selected{% endif %}>Assigned to me</option></select></label>
+<div class="filter-actions"><button>Filter</button><a href="{{ url_for('workflow.tickets') }}">Clear</a></div></form></section>
+<section class="panel"><div class="results-heading"><h2>Tickets</h2><span>{{ result.total }} result(s)</span></div>
+{% if result.rows %}<div class="table-scroll"><table><thead><tr><th>Ticket / CVE</th><th>Asset</th><th>Team</th><th>Status</th><th>Priority</th><th>Internal due date</th></tr></thead><tbody>{% for row in result.rows %}<tr><td><a href="{{ url_for('workflow.ticket_detail',ticket_id=row.ticket_id) }}">#{{ row.ticket_id }}</a><small>{{ row.cve_id }}</small></td><td>{{ row.hostname }}</td><td>{{ row.team_name }}</td><td>{{ row.status|replace('_',' ')|title }}</td><td>P{{ row.priority }}</td><td>{{ row.due_date }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">No tickets match your filters.</p>{% endif %}
+{% set endpoint='workflow.tickets' %}{% set params=filters %}{% include 'pagination.html' %}</section>
+{% endblock %}

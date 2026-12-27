@@ -18,6 +18,7 @@ MIGRATIONS = (
     "007_read_views.sql",
     "008_seed_metadata.sql",
     "009_auth_isolation.sql",
+    "010_remediation_workflow.sql",
 )
 # Constant project-specific lock, shared by migration clients in the same database.
 LOCK_KEY = 0x56444D33

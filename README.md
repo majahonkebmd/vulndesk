@@ -16,9 +16,11 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 
 **M5 — Authentication and authorization: verified and merged in PR #7.** All 98 Docker tests passed in 2.21s; migration 009 applied, checksums matched, and restricted web connectivity passed. Login, registration, approval, account/team administration, server-side sessions and restricted-role RLS policies. See [M5 implementation](docs/m5_auth_isolation.md).
 
-**M6 — Inventory and vulnerability catalog: implemented and verified on Windows Docker.** All 113 tests passed in 3.43s; app/database containers healthy and PostgreSQL connectivity passed. Role-scoped inventory CRUD, installed software, filtered/paginated read-only CVE catalog, and detail views. See [M6 implementation](docs/m6_inventory_catalog.md).
+**M6 — Inventory and vulnerability catalog: verified on Windows Docker and merged in PR #8.** All 113 tests passed in 3.43s; app/database containers healthy and PostgreSQL connectivity passed. Role-scoped inventory CRUD, installed software, filtered/paginated read-only CVE catalog, and detail views. See [M6 implementation](docs/m6_inventory_catalog.md).
 
-**Next: M7 — Findings and remediation workflow.**
+**M7 — Findings and remediation workflow: implemented, offline checks passed; Docker verification pending.** Stored-record matching, deterministic risk order, transaction-safe ticket creation/claims/transitions, assignment and append-only audit history. See [M7 implementation](docs/m7_remediation_workflow.md).
+
+**Next: M8 — Dashboard and reporting (after M7 verification).**
 
 ### Design documentation
 
@@ -36,6 +38,7 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 - [M4 pipeline and validation](docs/m4_data_pipeline.md)
 - [M5 authentication and isolation](docs/m5_auth_isolation.md)
 - [M6 inventory and vulnerability catalog](docs/m6_inventory_catalog.md)
+- [M7 matching and remediation workflow](docs/m7_remediation_workflow.md)
 - [Application design](docs/05_app_design.md)
 - [Data snapshot instructions](data/README.md)
 
@@ -48,6 +51,7 @@ python scripts/validate_m3.py
 python scripts/validate_m4.py
 python scripts/validate_m5.py
 python scripts/validate_m6.py
+python scripts/validate_m7.py
 ```
 
 These checks are design-time checks, not database integration tests.

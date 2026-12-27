@@ -66,3 +66,7 @@ M4 runtime result on Windows: 78 tests passed in 0.94s. Migration 008 was applie
 M5 runtime result on Windows: **98 passed in 2.21s**; migration 009 applied, all checksums matched, restricted web login provisioned, both development containers healthy and PostgreSQL 16.16 connectivity passed. M6 does not require a new migration or seed import; see [M6 upgrade and test commands](m6_inventory_catalog.md).
 
 M6 runtime result on Windows: **113 passed in 3.43s**; rebuilt app/database healthy, PostgreSQL 16.16 and `SELECT 1: PASS`. No new migration or data import was required.
+
+## M7 upgrade
+
+After verifying the disposable test profile, stop the app and run the explicit owner migration service to append 010. Rebuild the app and verify checksums and connectivity. Existing data, credentials and all preceding migration files are preserved. See [M7 deployment and test commands](m7_remediation_workflow.md).

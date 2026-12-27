@@ -7,9 +7,9 @@
 <body>
 <header><a class="brand" href="{{ url_for('home') }}">VulnDesk</a>
 <nav>{% if g.actor %}<span>{{ g.actor.username }} · {{ g.actor.role }}</span>
-{% if g.actor.role in ['admin','analyst','viewer'] %}<a href="{{ url_for('inventory.index') }}">Inventory</a><a href="{{ url_for('catalog.index') }}">CVE catalog</a>{% endif %}
+{% if g.actor.role in ['admin','analyst','viewer'] %}<a href="{{ url_for('inventory.index') }}">Inventory</a><a href="{{ url_for('catalog.index') }}">CVE catalog</a><a href="{{ url_for('workflow.findings') }}">Findings</a><a href="{{ url_for('workflow.tickets') }}">Tickets</a>{% endif %}
 {% if g.actor.role == 'admin' %}<a href="{{ url_for('admin.index') }}">Administration</a>{% endif %}
 <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary">Sign out</button></form>
 {% elif config.SECRET_KEY %}<a href="{{ url_for('auth.login') }}">Sign in</a><a href="{{ url_for('auth.register') }}">Register</a>{% endif %}</nav></header>
-<main>{% block content %}{% endblock %}</main>
+<main>{% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main>
 </body></html>
