@@ -1,0 +1,1298 @@
+{
+  "contract_version": "M2 logical/physical target; not implemented DDL",
+  "database": "PostgreSQL 16",
+  "conceptual_entity_count": 15,
+  "conventions": {
+    "identifiers": "Positive surrogate identities (no application-supplied values); identifiers and parent keys immutable. Use case-insensitive lower(...) under consistent configured collation, except username ASCII with C collation. Nullable SQL markers are not classical candidate keys.",
+    "times": "Timezone-aware timestamps, calendar dates UTC for internal policy; source dates retained.",
+    "defaults": "Absent default means required input or loader/routine supplies computed value. NULL allowed only if marked nullable.",
+    "restriction": "All FK ON UPDATE RESTRICT; normal initialization non-destructive."
+  },
+  "tables": [
+    {
+      "table": "vendor",
+      "columns": [
+        {
+          "name": "vendor_id",
+          "type": "integer",
+          "nullable": false,
+          "generated": "GENERATED ALWAYS AS IDENTITY"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "vendor_id"
+      ],
+      "candidate_keys": [
+        [
+          "vendor_id"
+        ],
+        [
+          "name"
+        ]
+      ],
+      "foreign_keys": [],
+      "unique_rules": [
+        {
+          "name": "vendor_name_ci",
+          "kind": "unique",
+          "expression": "lower(name)"
+        }
+      ],
+      "checks": [
+        {
+          "name": "vendor_name_present",
+          "rule": "name = btrim(name) AND name <> ''"
+        }
+      ],
+      "cross_row_rules": [],
+      "physical_derived_attributes": [],
+      "additional_fds": [],
+      "conditional_fds": []
+    },
+    {
+      "table": "product",
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "integer",
+          "nullable": false,
+          "generated": "GENERATED ALWAYS AS IDENTITY"
+        },
+        {
+          "name": "vendor_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "product_id"
+      ],
+      "candidate_keys": [
+        [
+          "product_id"
+        ],
+        [
+          "vendor_id",
+          "name"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "vendor_id"
+          ],
+          "references": "vendor",
+          "referenced_columns": [
+            "vendor_id"
+          ],
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        }
+      ],
+      "unique_rules": [
+        {
+          "name": "product_vendor_name_ci",
+          "kind": "unique",
+          "expression": "vendor_id, lower(name)"
+        }
+      ],
+      "checks": [
+        {
+          "name": "product_name_present",
+          "rule": "name = btrim(name) AND name <> ''"
+        }
+      ],
+      "cross_row_rules": [],
+      "physical_derived_attributes": [],
+      "additional_fds": [],
+      "conditional_fds": []
+    },
+    {
+      "table": "vulnerability",
+      "columns": [
+        {
+          "name": "cve_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "published_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "modified_at",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "cvss_score",
+          "type": "numeric(3,1)",
+          "nullable": true
+        },
+        {
+          "name": "cvss_vector",
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "cve_id"
+      ],
+      "candidate_keys": [
+        [
+          "cve_id"
+        ]
+      ],
+      "foreign_keys": [],
+      "unique_rules": [],
+      "checks": [
+        {
+          "name": "cve_id_format",
+          "rule": "cve_id matches ^CVE-[0-9]{4}-[0-9]{4,}$"
+        },
+        {
+          "name": "cve_dates",
+          "rule": "modified_at >= published_at"
+        },
+        {
+          "name": "cve_description_present",
+          "rule": "btrim(description) <> ''"
+        },
+        {
+          "name": "cvss_score_domain",
+          "rule": "cvss_score IS NULL OR cvss_score BETWEEN 0 AND 10"
+        },
+        {
+          "name": "cvss_vector_score_presence",
+          "rule": "cvss_vector IS NULL OR cvss_score IS NOT NULL; if present, vector is valid CVSS v3.1 base vector"
+        }
+      ],
+      "cross_row_rules": [
+        "Loader validates score/vector consistency using CVSS v3.1 base scoring; score-only rows permitted; malformed source metric handled as unknown with reason."
+      ],
+      "physical_derived_attributes": [],
+      "additional_fds": [],
+      "conditional_fds": [
+        {
+          "determinant": [
+            "cvss_vector"
+          ],
+          "dependent": [
+            "cvss_score"
+          ],
+          "note": "Only rows with a valid canonical non-null CVSS v3.1 base vector and matching base score. Not unconditional over nullable vectors."
+        }
+      ]
+    },
+    {
+      "table": "cwe",
+      "columns": [
+        {
+          "name": "cwe_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "cwe_id"
+      ],
+      "candidate_keys": [
+        [
+          "cwe_id"
+        ]
+      ],
+      "foreign_keys": [],
+      "unique_rules": [],
+      "checks": [
+        {
+          "name": "cwe_id_positive",
+          "rule": "cwe_id > 0"
+        },
+        {
+          "name": "cwe_name_present",
+          "rule": "btrim(name) <> ''"
+        }
+      ],
+      "cross_row_rules": [],
+      "physical_derived_attributes": [],
+      "additional_fds": [],
+      "conditional_fds": []
+    },
+    {
+      "table": "kev_entry",
+      "columns": [
+        {
+          "name": "cve_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "date_added",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "due_date",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "ransomware_use",
+          "type": "boolean",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "cve_id"
+      ],
+      "candidate_keys": [
+        [
+          "cve_id"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "cve_id"
+          ],
+          "references": "vulnerability",
+          "referenced_columns": [
+            "cve_id"
+          ],
+          "on_delete": "CASCADE",
+          "on_update": "RESTRICT"
+        }
+      ],
+      "unique_rules": [],
+      "checks": [
+        {
+          "name": "kev_due_date_order",
+          "rule": "due_date IS NULL OR due_date >= date_added"
+        }
+      ],
+      "cross_row_rules": [],
+      "physical_derived_attributes": [],
+      "additional_fds": [],
+      "conditional_fds": []
+    },
+    {
+      "table": "vulnerability_cwe",
+      "columns": [
+        {
+          "name": "cve_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "cwe_id",
+          "type": "integer",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "cve_id",
+        "cwe_id"
+      ],
+      "candidate_keys": [
+        [
+          "cve_id",
+          "cwe_id"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "cve_id"
+          ],
+          "references": "vulnerability",
+          "referenced_columns": [
+            "cve_id"
+          ],
+          "on_delete": "CASCADE",
+          "on_update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "cwe_id"
+          ],
+          "references": "cwe",
+          "referenced_columns": [
+            "cwe_id"
+          ],
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        }
+      ],
+      "unique_rules": [],
+      "checks": [],
+      "cross_row_rules": [],
+      "physical_derived_attributes": [],
+      "additional_fds": [],
+      "conditional_fds": []
+    },
+    {
+      "table": "vuln_affected_product",
+      "columns": [
+        {
+          "name": "affected_id",
+          "type": "bigint",
+          "nullable": false,
+          "generated": "GENERATED ALWAYS AS IDENTITY"
+        },
+        {
+          "name": "cve_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "product_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "ver_from",
+          "type": "bigint[]",
+          "nullable": true
+        },
+        {
+          "name": "from_inclusive",
+          "type": "boolean",
+          "nullable": true
+        },
+        {
+          "name": "ver_until",
+          "type": "bigint[]",
+          "nullable": true
+        },
+        {
+          "name": "until_inclusive",
+          "type": "boolean",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "affected_id"
+      ],
+      "candidate_keys": [
+        [
+          "affected_id"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "cve_id"
+          ],
+          "references": "vulnerability",
+          "referenced_columns": [
+            "cve_id"
+          ],
+          "on_delete": "CASCADE",
+          "on_update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "product_id"
+          ],
+          "references": "product",
+          "referenced_columns": [
+            "product_id"
+          ],
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        }
+      ],
+      "unique_rules": [
+        {
+          "name": "affected_range_identity",
+          "kind": "unique_nulls_not_distinct",
+          "expression": "cve_id, product_id, ver_from, from_inclusive, ver_until, until_inclusive"
+        }
+      ],
+      "checks": [
+        {
+          "name": "affected_lower_presence",
+          "rule": "(ver_from IS NULL) = (from_inclusive IS NULL)"
+        },
+        {
+          "name": "affected_upper_presence",
+          "rule": "(ver_until IS NULL) = (until_inclusive IS NULL)"
+        },
+        {
+          "name": "affected_canonical_bounds",
+          "rule": "Each non-null bound is a one-dimensional canonical version vector, no NULL elements, length 1..8, components 0..999999999999999, one-based subscript, no trailing zero except singleton zero."
+        },
+        {
+          "name": "affected_range_order",
+          "rule": "ver_from IS NULL OR ver_until IS NULL OR ver_from < ver_until OR (ver_from = ver_until AND from_inclusive AND until_inclusive)"
+        }
+      ],
+      "cross_row_rules": [
+        "Both bounds NULL require an explicitly supported all-versions source criterion; importer validation and manifest; no app catalog insert."
+      ],
+      "physical_derived_attributes": [],
+      "additional_fds": [],
+      "conditional_fds": []
+    },
+    {
+      "table": "epss_score",
+      "columns": [
+        {
+          "name": "cve_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "score_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "epss",
+          "type": "numeric",
+          "nullable": false
+        },
+        {
+          "name": "percentile",
+          "type": "numeric",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "cve_id",
+        "score_date"
+      ],
+      "candidate_keys": [
+        [
+          "cve_id",
+          "score_date"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "cve_id"
+          ],
+          "references": "vulnerability",
+          "referenced_columns": [
+            "cve_id"
+          ],
+          "on_delete": "CASCADE",
+          "on_update": "RESTRICT"
+        }
+      ],
+      "unique_rules": [],
+      "checks": [
+        {
+          "name": "epss_probability",
+          "rule": "epss BETWEEN 0 AND 1"
+        },
+        {
+          "name": "epss_percentile",
+          "rule": "percentile BETWEEN 0 AND 1"
+        }
+      ],
+      "cross_row_rules": [],
+      "physical_derived_attributes": [],
+      "additional_fds": [],
+      "conditional_fds": []
+    },
+    {
+      "table": "team",
+      "columns": [
+        {
+          "name": "team_id",
+          "type": "integer",
+          "nullable": false,
+          "generated": "GENERATED ALWAYS AS IDENTITY"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "team_id"
+      ],
+      "candidate_keys": [
+        [
+          "team_id"
+        ],
+        [
+          "name"
+        ]
+      ],
+      "foreign_keys": [],
+      "unique_rules": [
+        {
+          "name": "team_name_ci",
+          "kind": "unique",
+          "expression": "lower(name)"
+        }
+      ],
+      "checks": [
+        {
+          "name": "team_name_present",
+          "rule": "name = btrim(name) AND name <> ''"
+        }
+      ],
+      "cross_row_rules": [],
+      "physical_derived_attributes": [],
+      "additional_fds": [],
+      "conditional_fds": []
+    },
+    {
+      "table": "app_user",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "nullable": false,
+          "generated": "GENERATED ALWAYS AS IDENTITY"
+        },
+        {
+          "name": "username",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "full_name",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "password_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "team_id",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "role",
+          "type": "text",
+          "nullable": false,
+          "default": "'pending'"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "nullable": false,
+          "default": "true"
+        },
+        {
+          "name": "failed_logins",
+          "type": "smallint",
+          "nullable": false,
+          "default": "0"
+        },
+        {
+          "name": "locked_until",
+          "type": "timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "last_login_at",
+          "type": "timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "now()"
+        }
+      ],
+      "primary_key": [
+        "user_id"
+      ],
+      "candidate_keys": [
+        [
+          "user_id"
+        ],
+        [
+          "username"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "team_id"
+          ],
+          "references": "team",
+          "referenced_columns": [
+            "team_id"
+          ],
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        }
+      ],
+      "unique_rules": [
+        {
+          "name": "app_user_username_ci",
+          "kind": "unique",
+          "expression": "lower(username COLLATE \"C\")"
+        },
+        {
+          "name": "app_user_email_ci",
+          "kind": "unique_nonnull",
+          "expression": "lower(email)"
+        }
+      ],
+      "checks": [
+        {
+          "name": "username_format",
+          "rule": "username matches ^[A-Za-z0-9_]{3,30}$"
+        },
+        {
+          "name": "email_format",
+          "rule": "email IS NULL OR (email = btrim(email) AND email matches a nonblank local@domain pattern)"
+        },
+        {
+          "name": "password_hash_present",
+          "rule": "nonblank Argon2id encoded hash; never plaintext"
+        },
+        {
+          "name": "role_domain",
+          "rule": "role IN ('pending','viewer','analyst','admin')"
+        },
+        {
+          "name": "role_team_membership",
+          "rule": "(role IN ('viewer','analyst')) = (team_id IS NOT NULL)"
+        },
+        {
+          "name": "failed_logins_domain",
+          "rule": "failed_logins >= 0"
+        }
+      ],
+      "cross_row_rules": [
+        "Last active admin protection and assignee eligibility require a serialized administrative transaction; login lockout and reset atomic; server controls role/team and stored hash."
+      ],
+      "physical_derived_attributes": [],
+      "additional_fds": [],
+      "conditional_fds": [
+        {
+          "determinant": [
+            "email"
+          ],
+          "dependent": [
+            "user_id"
+          ],
+          "note": "Present emails only; lower(email) unique. Not a full candidate key because email nullable."
+        }
+      ]
+    },
+    {
+      "table": "asset",
+      "columns": [
+        {
+          "name": "asset_id",
+          "type": "integer",
+          "nullable": false,
+          "generated": "GENERATED ALWAYS AS IDENTITY"
+        },
+        {
+          "name": "team_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "hostname",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "ip_address",
+          "type": "inet",
+          "nullable": true
+        },
+        {
+          "name": "environment",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "criticality",
+          "type": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "now()"
+        }
+      ],
+      "primary_key": [
+        "asset_id"
+      ],
+      "candidate_keys": [
+        [
+          "asset_id"
+        ],
+        [
+          "team_id",
+          "hostname"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "team_id"
+          ],
+          "references": "team",
+          "referenced_columns": [
+            "team_id"
+          ],
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        }
+      ],
+      "unique_rules": [
+        {
+          "name": "asset_team_hostname_ci",
+          "kind": "unique",
+          "expression": "team_id, lower(hostname)"
+        }
+      ],
+      "checks": [
+        {
+          "name": "hostname_present",
+          "rule": "hostname = btrim(hostname) AND hostname <> ''"
+        },
+        {
+          "name": "ip_host_address",
+          "rule": "ip_address IS NULL OR masklen(ip_address) = CASE family(ip_address) WHEN 4 THEN 32 ELSE 128 END"
+        },
+        {
+          "name": "asset_environment",
+          "rule": "environment IN ('prod','staging','dev')"
+        },
+        {
+          "name": "asset_criticality",
+          "rule": "criticality BETWEEN 1 AND 5"
+        }
+      ],
+      "cross_row_rules": [
+        "No implicit team transfer; an asset with any historical ticket cannot be deleted."
+      ],
+      "physical_derived_attributes": [],
+      "additional_fds": [],
+      "conditional_fds": []
+    },
+    {
+      "table": "asset_software",
+      "columns": [
+        {
+          "name": "asset_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "product_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "version_text",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "installed_at",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "version_norm",
+          "type": "bigint[]",
+          "nullable": true,
+          "generated": "GENERATED ALWAYS AS (parse_version(version_text)) STORED"
+        }
+      ],
+      "primary_key": [
+        "asset_id",
+        "product_id",
+        "version_text"
+      ],
+      "candidate_keys": [
+        [
+          "asset_id",
+          "product_id",
+          "version_text"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "asset_id"
+          ],
+          "references": "asset",
+          "referenced_columns": [
+            "asset_id"
+          ],
+          "on_delete": "CASCADE",
+          "on_update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "product_id"
+          ],
+          "references": "product",
+          "referenced_columns": [
+            "product_id"
+          ],
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        }
+      ],
+      "unique_rules": [],
+      "checks": [
+        {
+          "name": "software_version_present",
+          "rule": "btrim(version_text) <> ''"
+        }
+      ],
+      "cross_row_rules": [
+        "Original text is immutable for a record's identity; updates replace key atomically if changed. A NULL generated normalized vector labels unsupported text, not safe."
+      ],
+      "physical_derived_attributes": [
+        "version_norm"
+      ],
+      "additional_fds": [
+        {
+          "determinant": [
+            "version_text"
+          ],
+          "dependent": [
+            "version_norm"
+          ],
+          "note": "Deterministic generated representation, including unsupported result."
+        }
+      ],
+      "conditional_fds": []
+    },
+    {
+      "table": "finding",
+      "columns": [
+        {
+          "name": "finding_id",
+          "type": "bigint",
+          "nullable": false,
+          "generated": "GENERATED ALWAYS AS IDENTITY"
+        },
+        {
+          "name": "asset_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "cve_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": "'open'"
+        },
+        {
+          "name": "current_match",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "first_seen",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "last_seen",
+          "type": "timestamptz",
+          "nullable": false
+        },
+        {
+          "name": "last_checked_at",
+          "type": "timestamptz",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "finding_id"
+      ],
+      "candidate_keys": [
+        [
+          "finding_id"
+        ],
+        [
+          "asset_id",
+          "cve_id"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "asset_id"
+          ],
+          "references": "asset",
+          "referenced_columns": [
+            "asset_id"
+          ],
+          "on_delete": "CASCADE",
+          "on_update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "cve_id"
+          ],
+          "references": "vulnerability",
+          "referenced_columns": [
+            "cve_id"
+          ],
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        }
+      ],
+      "unique_rules": [
+        {
+          "name": "finding_asset_cve",
+          "kind": "unique",
+          "expression": "asset_id, cve_id"
+        }
+      ],
+      "checks": [
+        {
+          "name": "finding_status",
+          "rule": "status IN ('open','in_progress','fixed','accepted_risk')"
+        },
+        {
+          "name": "finding_time_order",
+          "rule": "first_seen <= last_seen AND last_seen <= last_checked_at"
+        }
+      ],
+      "cross_row_rules": [
+        "Refresh per team is transactionally serialized; preserve first_seen/status/history; use single captured evaluation timestamp, and update last_seen only on match; last_checked_at on every reevaluation."
+      ],
+      "physical_derived_attributes": [],
+      "additional_fds": [],
+      "conditional_fds": []
+    },
+    {
+      "table": "ticket",
+      "columns": [
+        {
+          "name": "ticket_id",
+          "type": "bigint",
+          "nullable": false,
+          "generated": "GENERATED ALWAYS AS IDENTITY"
+        },
+        {
+          "name": "finding_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "created_by",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "assignee_id",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "priority",
+          "type": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "default": "'open'"
+        },
+        {
+          "name": "due_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "now()"
+        },
+        {
+          "name": "closed_at",
+          "type": "timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "resolution",
+          "type": "text",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "ticket_id"
+      ],
+      "candidate_keys": [
+        [
+          "ticket_id"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "finding_id"
+          ],
+          "references": "finding",
+          "referenced_columns": [
+            "finding_id"
+          ],
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "created_by"
+          ],
+          "references": "app_user",
+          "referenced_columns": [
+            "user_id"
+          ],
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "assignee_id"
+          ],
+          "references": "app_user",
+          "referenced_columns": [
+            "user_id"
+          ],
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        }
+      ],
+      "unique_rules": [
+        {
+          "name": "one_active_ticket_per_finding",
+          "kind": "partial_unique",
+          "expression": "finding_id WHERE status <> 'closed'"
+        }
+      ],
+      "checks": [
+        {
+          "name": "ticket_priority",
+          "rule": "priority BETWEEN 1 AND 4"
+        },
+        {
+          "name": "ticket_status",
+          "rule": "status IN ('open','claimed','in_progress','resolved','closed')"
+        },
+        {
+          "name": "ticket_assignee_state",
+          "rule": "(status = 'open') = (assignee_id IS NULL)"
+        },
+        {
+          "name": "ticket_closed_time",
+          "rule": "(status = 'closed') = (closed_at IS NOT NULL)"
+        },
+        {
+          "name": "ticket_closed_resolution",
+          "rule": "(status = 'closed') = (resolution IS NOT NULL); resolution IS NULL OR resolution IN ('fixed','accepted_risk')"
+        },
+        {
+          "name": "ticket_time_order",
+          "rule": "closed_at IS NULL OR closed_at >= created_at"
+        },
+        {
+          "name": "ticket_due_date",
+          "rule": "due_date >= UTC calendar date of created_at"
+        }
+      ],
+      "cross_row_rules": [
+        "Creation snapshots internal SLA; priority and due_date/created_at immutable thereafter. Assignee must be active team analyst for non-closed assigned work. Workflow checks, last-admin/assignee eligibility, atomic event and finding status transition enforced transactionally."
+      ],
+      "physical_derived_attributes": [],
+      "additional_fds": [],
+      "conditional_fds": [
+        {
+          "determinant": [
+            "priority",
+            "created_at"
+          ],
+          "dependent": [
+            "due_date"
+          ],
+          "note": "Under one fixed SLA policy and UTC date calculation only. Historical assigned deadline is retained as snapshot across policy revisions; conditional non-key derivation."
+        }
+      ]
+    },
+    {
+      "table": "ticket_event",
+      "columns": [
+        {
+          "name": "event_id",
+          "type": "bigint",
+          "nullable": false,
+          "generated": "GENERATED ALWAYS AS IDENTITY"
+        },
+        {
+          "name": "ticket_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "actor_id",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "event_type",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "old_status",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "new_status",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "old_assignee_id",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "new_assignee_id",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "default": "now()"
+        }
+      ],
+      "primary_key": [
+        "event_id"
+      ],
+      "candidate_keys": [
+        [
+          "event_id"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "ticket_id"
+          ],
+          "references": "ticket",
+          "referenced_columns": [
+            "ticket_id"
+          ],
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "actor_id"
+          ],
+          "references": "app_user",
+          "referenced_columns": [
+            "user_id"
+          ],
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "old_assignee_id"
+          ],
+          "references": "app_user",
+          "referenced_columns": [
+            "user_id"
+          ],
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "new_assignee_id"
+          ],
+          "references": "app_user",
+          "referenced_columns": [
+            "user_id"
+          ],
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        }
+      ],
+      "unique_rules": [],
+      "checks": [
+        {
+          "name": "event_type",
+          "rule": "event_type IN ('created','claimed','status_changed','reassigned','comment')"
+        },
+        {
+          "name": "event_old_new_status",
+          "rule": "old_status/new_status NULL or valid ticket state; event payload shapes defined in mapping"
+        },
+        {
+          "name": "event_note",
+          "rule": "note NULL or nonblank; required for comments and lifecycle review/reason where applicable"
+        }
+      ],
+      "cross_row_rules": [
+        "No ordinary INSERT/UPDATE/DELETE through app role; controlled routines append one event in transaction; actor mandatory for user actions; null only authorized system actions; creation atomically inserts first event."
+      ],
+      "physical_derived_attributes": [],
+      "additional_fds": [],
+      "conditional_fds": []
+    }
+  ]
+}
