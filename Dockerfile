@@ -12,6 +12,7 @@ COPY --chown=vulndesk:vulndesk app/ ./app/
 COPY --chown=vulndesk:vulndesk scripts/ ./scripts/
 COPY --chown=vulndesk:vulndesk tests/ ./tests/
 COPY --chown=vulndesk:vulndesk db/ ./db/
+COPY --chown=vulndesk:vulndesk docs/schema_contract.json ./docs/schema_contract.json
 USER vulndesk
 
 EXPOSE 8000

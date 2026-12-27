@@ -30,6 +30,8 @@ docker compose version
 docker compose up --build -d --wait
 docker compose ps
 docker compose exec app python -m scripts.check_env
+docker compose exec app python -m scripts.migrate
+docker compose exec app python -m scripts.migrate --check
 docker compose --profile test run --rm --build test
 ```
 
@@ -48,8 +50,8 @@ docker compose --profile test rm -sf test-db
 docker compose down
 ```
 
-Removing test-db clears only disposable test data. A regular development shutdown leaves the named volume intact. The project does not automatically create or drop application tables in M0; schema initialization is deferred to M3. No destructive development reset is provided in M0.
+Removing test-db clears only disposable test data. A regular development shutdown leaves the named volume intact. M3 provides an explicit transaction-safe migration runner. The application still does not automatically create or drop tables at startup. No destructive development reset is provided. The test profile automatically migrates only its isolated test database before M3 tests.
 
 If an existing development volume has been initialized, changing the environment password alone does not rotate the database user's stored password. Do not delete a valuable volume to fix credentials. Use PostgreSQL's administrative password rotation process or intentionally initialize a new disposable development environment.
 
-The M0 service is strictly a local development environment. Production service roles, authentication, session security, migrations and data seeding will be introduced in subsequent milestones.
+The M0 service is strictly a local development environment. Production service roles, authentication, session security and data seeding will be introduced in subsequent milestones. Bootstrapping and migration verification are documented in [M3 schema](m3_schema.md).
