@@ -55,7 +55,7 @@ For each execution, record case ID, fixed inputs, command, expected, actual, pas
 
 Six dependency-free validation tests passed; all nine new live test cases passed as part of the cumulative Windows Docker run (**113 passed in 3.43s**). Both development containers became healthy and PostgreSQL connectivity passed. See docs/m6_inventory_catalog.md.
 
-## M7 implemented test evidence (runtime pending)
+## M7 implemented test evidence (Windows Docker verified)
 
 | Test | Requirements / cases |
 | --- | --- |
@@ -69,4 +69,4 @@ Six dependency-free validation tests passed; all nine new live test cases passed
 | injected audit failure rolls back ticket and finding | TKT-07, CONC-02 |
 | Flask HTTP, CSRF, viewer access and escaped event notes | NFR-01/02, AUDIT-02/04 |
 
-Three dependency-free validation tests passed; 13 new live test cases are implemented and require Docker execution. M6 baseline is 113 passed in 3.43s.
+Three dependency-free validation tests passed. All 13 new live cases passed as part of the cumulative Windows Docker run (**129 passed in 4.96s**). Migration 010, checksum check, healthy development services and PostgreSQL 16.16 connectivity passed. M6 baseline was 113 passed in 3.43s. See docs/m7_remediation_workflow.md; manual browser demonstration and performance benchmarks are not claimed.

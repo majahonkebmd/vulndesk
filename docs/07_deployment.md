@@ -70,3 +70,5 @@ M6 runtime result on Windows: **113 passed in 3.43s**; rebuilt app/database heal
 ## M7 upgrade
 
 After verifying the disposable test profile, stop the app and run the explicit owner migration service to append 010. Rebuild the app and verify checksums and connectivity. Existing data, credentials and all preceding migration files are preserved. See [M7 deployment and test commands](m7_remediation_workflow.md).
+
+M7 runtime result on Windows: **129 passed in 4.96s**; migration 010 applied, restricted web login provisioned, all migration checksums matched, both development containers healthy and `SELECT 1: PASS` against PostgreSQL 16.16.

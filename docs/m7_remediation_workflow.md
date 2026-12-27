@@ -1,6 +1,6 @@
 # M7 — Stored-record matching, risk, remediation and audit
 
-**Status:** Implemented; M1–M7 offline source checks, three new unit tests, Jinja compilation and mock renders of four workflow templates passed. The 13 new live integration cases require the Windows Docker host. M6 baseline: 113 tests passed in 3.43s, PR #8 merged.
+**Status:** Implemented and verified on Windows Docker. M1–M7 offline source checks, three new unit tests, Jinja compilation and mock renders of four workflow templates passed. The cumulative live suite passed all 129 tests in 4.96s; migration 010, checksum validation, service health and connectivity passed. M6 baseline: 113 tests passed in 3.43s, PR #8 merged.
 
 ## Implementation
 
@@ -59,6 +59,9 @@ Migration 010 adds routines/triggers/view and preserves previous SQL files and a
 - Existing M1–M6 source checks passed, all previous migration bytes unchanged.
 - Three M7 unit tests on IDs, priority/SLA, actions and notes passed. All source compiles. All templates parsed with system Jinja; four new pages rendered against mock records including escaped audit notes and read-only viewer controls.
 - Thirteen new live cases in `tests/test_m7_workflow.py`: supported range deduplication, trailing-zero and boundary behavior, unsupported version exclusion, refresh history, risk ordering/unknowns, all four SLA deadlines, one concurrent claimant, claim versus deactivation, complete fixed/accepted-risk/reassignment lifecycle, stale false match guard, re-exposure, cross-team and direct DML denial, forced audit insert failure rollback, and HTTP/CSRF/viewer behavior.
-- The actual PostgreSQL/Flask tests cannot run in the implementation workspace (no PostgreSQL server/Docker or application dependencies). Execute the live suite on Windows and record the actual results; expected cumulative count is 129 (113 prior + 3 unit + 13 live). Do not claim runtime success before that.
+- User-provided Windows Docker output for the M7 implementation commit `c8dafa12aeac2d3e7d9a12004c5fef6bd252a2a3`: `python scripts/validate_m7.py` passed all source checks and three standalone unit tests. The fresh disposable PostgreSQL test profile reported **129 passed in 4.96s** (113 prior + 3 unit + 13 live cases).
+- Development upgrade applied `010_remediation_workflow.sql` and provisioned the restricted web login. The separate checksum check returned `All migrations applied; checksums match.` The rebuilt app and PostgreSQL containers were healthy.
+- Environment: Python 3.12.16, Flask 3.1.2, psycopg 3.2.12, pytest 8.4.2, PostgreSQL 16.16. Development database `vulndesk_dev`: `SELECT 1: PASS`.
+- These results verify the automated integration and migration checks; a separate manual browser demonstration has not been reported. Performance/contention benchmarking remains M9 scope.
 
 References: [PostgreSQL 16 explicit locking](https://www.postgresql.org/docs/16/explicit-locking.html), [CREATE TRIGGER](https://www.postgresql.org/docs/16/sql-createtrigger.html), [transaction isolation](https://www.postgresql.org/docs/16/transaction-iso.html).
