@@ -1,0 +1,138 @@
+erDiagram
+    %% Crow's foot: || exactly one; |o/o| zero or one; o{ zero or many; |{ one or many.
+    %% Solid = identifying (parent key participates in child's PK); dashed = non-identifying.
+    %% Attribute types are conceptual domains, not final physical PostgreSQL DDL.
+    VENDOR ||..o{ PRODUCT : makes
+    PRODUCT ||..o{ VULN_AFFECTED_PRODUCT : "listed for"
+    VULNERABILITY ||..o{ VULN_AFFECTED_PRODUCT : affects
+    VULNERABILITY ||--o| KEV_ENTRY : "may have"
+    VULNERABILITY ||--o{ VULNERABILITY_CWE : "classified by"
+    CWE ||--o{ VULNERABILITY_CWE : classifies
+    VULNERABILITY ||--o{ EPSS_SCORE : "scored over time"
+    TEAM |o..o{ APP_USER : "optional membership"
+    TEAM ||..o{ ASSET : owns
+    ASSET ||--o{ ASSET_SOFTWARE : runs
+    PRODUCT ||--o{ ASSET_SOFTWARE : "installed as"
+    ASSET ||..o{ FINDING : "potentially exposed"
+    VULNERABILITY ||..o{ FINDING : "matched to"
+    FINDING ||..o{ TICKET : "tracked by"
+    APP_USER ||..o{ TICKET : creates
+    APP_USER |o..o{ TICKET : "assigned to"
+    TICKET ||..|{ TICKET_EVENT : logs
+    APP_USER |o..o{ TICKET_EVENT : performs
+
+    VENDOR {
+        int vendor_id PK
+        string name UK
+    }
+    PRODUCT {
+        int product_id PK
+        int vendor_id FK
+        string name
+    }
+    VULNERABILITY {
+        string cve_id PK
+        timestamp published_at
+        timestamp modified_at
+        string description
+        decimal cvss_score
+        string cvss_vector
+    }
+    CWE {
+        int cwe_id PK
+        string name
+    }
+    KEV_ENTRY {
+        string cve_id PK, FK
+        date date_added
+        date due_date
+        boolean ransomware_use
+    }
+    VULNERABILITY_CWE {
+        string cve_id PK, FK
+        int cwe_id PK, FK
+    }
+    VULN_AFFECTED_PRODUCT {
+        bigint affected_id PK
+        string cve_id FK
+        int product_id FK
+        vector ver_from
+        boolean from_inclusive
+        vector ver_until
+        boolean until_inclusive
+    }
+    EPSS_SCORE {
+        string cve_id PK, FK
+        date score_date PK
+        decimal epss
+        decimal percentile
+    }
+    TEAM {
+        int team_id PK
+        string name UK
+    }
+    APP_USER {
+        int user_id PK
+        string username UK
+        string email UK
+        string full_name
+        string password_hash
+        int team_id FK
+        string role
+        boolean is_active
+        int failed_logins
+        timestamp locked_until
+        timestamp last_login_at
+        timestamp created_at
+    }
+    ASSET {
+        int asset_id PK
+        int team_id FK
+        string hostname
+        inet ip_address
+        string environment
+        int criticality
+        timestamp created_at
+    }
+    ASSET_SOFTWARE {
+        int asset_id PK, FK
+        int product_id PK, FK
+        string version_text PK
+        date installed_at
+    }
+    FINDING {
+        bigint finding_id PK
+        int asset_id FK
+        string cve_id FK
+        string status
+        boolean current_match
+        timestamp first_seen
+        timestamp last_seen
+        timestamp last_checked_at
+    }
+    TICKET {
+        bigint ticket_id PK
+        bigint finding_id FK
+        int created_by FK
+        int assignee_id FK
+        int priority
+        string status
+        date due_date
+        timestamp created_at
+        timestamp closed_at
+        string resolution
+    }
+    TICKET_EVENT {
+        bigint event_id PK
+        bigint ticket_id FK
+        int actor_id FK
+        string event_type
+        string old_status
+        string new_status
+        int old_assignee_id FK
+        int new_assignee_id FK
+        string note
+        timestamp created_at
+    }
+    APP_USER |o..o{ TICKET_EVENT : "old assignee"
+    APP_USER |o..o{ TICKET_EVENT : "new assignee"

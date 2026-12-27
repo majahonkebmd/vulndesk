@@ -1,0 +1,39 @@
+# Planned test cases — M1 requirements traceability
+
+**Status:** M1 design-stage test specification. All cases below are **planned**, not executed. M0's six runtime tests are separately recorded in docs/m0_environment.md. Later milestones must record actual results, environment, fixture versions, and commands in tests/results/.
+
+Use deterministic fictional teams A/B, viewer and analyst per team, pending and inactive users, one global administrator and two eligible analysts in team A. Use supported catalog records with hand-calculated version ranges, known/unknown scores and a dated EPSS series. Each negative test checks no unauthorized mutation, no leaked data, and transaction rollback where applicable. Independent PostgreSQL connections are required for race tests.
+
+## Functional requirements
+
+| Requirement | Case IDs, inputs and expected outcomes | Milestone |
+| --- | --- | --- |
+| FR-01 | AUTH-01 valid registration → pending, no team, hash stored; AUTH-02 invalid username/short password/confirmation mismatch → safe validation error; AUTH-03 case-variant duplicate username or supplied email → reject; AUTH-04 posted privileged role/team → ignored/rejected, pending only | M5 |
+| FR-02 | AUTH-05 valid login/logout → session rotation then invalidation; AUTH-06 unknown username/wrong password → same error; AUTH-07 five failures → ten-minute lockout, expiry and success reset; AUTH-08 >30 min inactivity → deny; AUTH-09 inactive account and deactivated live session → deny | M5 |
+| FR-03 | ADMIN-01 approve pending as viewer/analyst with existing team → allowed; ADMIN-02 invalid role/team pairing or non-admin direct request → denied; ADMIN-03 deactivate/reassign ineligible analyst/last-admin protection → enforce; ADMIN-04 delete unreferenced account vs referenced account → allowed vs blocked with history preserved | M5/M7 |
+| FR-04 | ASSET-01 create/update valid own-team asset → persisted; ASSET-02 invalid IP/environment/criticality and duplicate case-variant hostname → reject; ASSET-03 other-team access or submitted team transfer → deny | M6 |
+| FR-05 | SOFT-01 add existing product/version → persisted; SOFT-02 update/remove authorized software → correct record only; SOFT-03 duplicate row or nonexistent product → reject; SOFT-04 suffix/unsupported version recorded and flagged, unauthorized edit denied | M6 |
+| FR-06 | ASSET-04 delete asset with software and no ticket history → cascade permissible children; ASSET-05 delete asset whose finding has a closed/open ticket → reject entire operation and preserve history | M6/M7 |
+| FR-07 | ASSET-06 combined hostname/IP/environment/criticality/product filters and page boundary with fixtures in two teams → exact, stable, authorized results | M6 |
+| FR-08 | CVE-01 search ID/description, severity/KEV/vendor/product filters → correct set; CVE-02 pagination stable without duplicates; CVE-03 detail with multiple CWEs and affected ranges → correct details; CVE-04 missing score, latest dated EPSS, ransomware unknown, and forbidden write → displayed honestly or denied | M6 |
+| FR-09 | MATCH-01 exact and lower/upper exclusive/inclusive boundary cases → expected matches; MATCH-02 numeric dotted/leading/trailing-zero comparison → equivalent; MATCH-03 unbounded/inverted/equal-exclusive ranges → explicit supported semantics or reject; MATCH-04 suffix and compound applicability → unsupported, no false broadening; MATCH-05 repeat scan → same unique findings, first_seen unchanged; MATCH-06 software removal/re-scan → current_match false, status/history retained; MATCH-07 re-exposure after fixed/accepted → open for review without old ticket modification; MATCH-08 other-team refresh request → denied/scoped | M7 |
+| FR-10 | RISK-01 missing CVSS or EPSS sorted and shown unknown; RISK-02 equal signal tie → finding_id order; RISK-03 newest available EPSS and KEV/criticality compared → documented order; RISK-04 current-match filter and team scoping → exact authorized list | M7 |
+| FR-11 | TKT-01 create ticket with chosen priority → unassigned open and SLA snapshot; TKT-02 create second non-closed ticket → conflict; TKT-03 two eligible analysts concurrently claim → one winner; TKT-04 valid start/resolve/return/close sequence → correct states/timestamps; TKT-05 illegal transition or missing review note → rollback; TKT-06 other-team/viewer/inactive claim → deny; TKT-07 injected audit error → state and event rolled back; TKT-08 admin assignment/reassignment to ineligible or other-team user → deny, eligible → pass; TKT-09 fixed requires no supported current match and explicit review, accepted risk requires admin, closed work remains historical | M7 |
+| FR-12 | AUDIT-01 creation/claim/status/assignment/comment each posts correctly ordered event; AUDIT-02 actor/old-new assignee integrity → verified identities; AUDIT-03 ordinary direct insert/update/delete audit → deny; AUDIT-04 other-team read → deny, comment added to authorized closed record → append-only | M7 |
+| FR-13 | DASH-01 counts by severity incl unknown and multiple joins → no inflation; DASH-02 internal due_date overdue and top current risks → expected; DASH-03 viewer/analyst own team, admin explicit scope and inactive/pending deny | M8 |
+| FR-14 | TEAM-01 admin creates unique nonblank team; TEAM-02 rename valid and reject duplicate case variant/non-admin; TEAM-03 delete empty team only, referenced team blocked | M5 |
+
+## Non-functional, database and deployment validation
+
+| Requirement | Case IDs and expected outcomes | Milestone |
+| --- | --- | --- |
+| NFR-01 | RLS-01 pending and missing context deny operational rows; RLS-02 viewer can read own data but cannot mutate; RLS-03 analyst own-team only for reads/writes even direct paths and other-team IDs; RLS-04 admin explicit scope, role grants, transaction-local reset, non-owner service; AUTH-10 CSRF, injection input and credential hash/no secrets tests | M5–M8 |
+| NFR-02 | ERR-01 duplicate unique (23505); ERR-02 domain/check (23514); ERR-03 reference (23503); ERR-04 not-null (23502): friendly messages, rollback. SCHEMA-01 exactly 15 tables on fresh DB; SCHEMA-02 PK/FK/unique/partial constraints; SCHEMA-03 optional vs required values, unknowns; SCHEMA-04 delete restrictions/atomic cascades | M3/M5 |
+| NFR-03 | PERF-01 freeze dataset and benchmark four queries, before/after with integrity indexes retained; PERF-02 equal result counts/sets and raw durations, median/p95, plan/buffers, index size; PERF-03 measure search/dashboard HTTP p95 against <1s provisional target, report actual | M9 |
+| NFR-04 | UI-01 usable phone-width layout; UI-02 accessible form error/feedback/empty states; UI-03 complete browser workflow and deterministic pagination | M8 |
+| NFR-05 | SEED-01 manifest/checksum/source/skip counts; SEED-02 FK-safe idempotent fixture loader; SEED-03 offline seed from bundle; DEPLOY-01 clean Docker run; DEPLOY-02 insert known probe after schema, recreate containers without volume removal, verify record; DEPLOY-03 safe explicit reset confined to disposable database | M3/M4/M10 |
+| NFR-06 | CONC-01 independent sessions on same open ticket → exactly one success and one claim event; CONC-02 forced audit error → neither state nor event persists; audit/score date/source history retained | M7 |
+
+## Result evidence template
+
+For each execution, record case ID, fixed inputs, command, expected, actual, pass/fail, environment/commit and artifact location. No pass/fail claim is made until a test has actually run.
