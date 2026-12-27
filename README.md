@@ -10,9 +10,9 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 
 **M2 — Relational mapping and normalization: completed, statically validated locally, and merged in PR #4.** The 15-table target includes 20 foreign-key roles, explicit PostgreSQL types and integrity rules, candidate keys and functional-dependency analysis, including documented controlled physical/conditional normalization exceptions.
 
-**M3 — Database schema implementation: implemented and source-validated; live PostgreSQL verification pending.** Six explicitly ordered migrations define the 15 base relations, version functions, integrity rules and initial read views. No migrations run automatically on app startup. See [M3 implementation and verification](docs/m3_schema.md).
+**M3 — Database schema implementation: implemented and verified on Windows Docker.** Six explicitly ordered migrations define the 15 base relations, version functions, integrity rules and initial read views. No migrations run automatically on app startup. See [M3 implementation and verification](docs/m3_schema.md).
 
-**Next after M3 runtime verification: M4 — Public vulnerability data ingestion.** Authorization, restricted database roles, and workflow enforcement remain later milestones.
+**Next: M4 — Public vulnerability data ingestion.** Authorization, restricted database roles, and workflow enforcement remain later milestones.
 
 ### Design documentation
 
@@ -74,7 +74,7 @@ docker compose --profile test run --rm --build test
 docker compose --profile test rm -sf test-db
 ```
 
-The verified M0 test result was **6 passed**. M3 adds real PostgreSQL schema and catalog tests; the test suite migrates the isolated test database before running the M3 cases. Runtime results for M3 are pending. The test service uses its own PostgreSQL container, database, credentials, network and disposable data directory. It does not use the development database. The integration test requires PostgreSQL 16; without explicit live DB configuration, host-side tests skip it.
+The verified M0 test result was **6 passed**. M3 adds real PostgreSQL schema and catalog tests; the test suite migrates the isolated test database before running the M3 cases. Actual Windows Docker validation: **57 passed in 0.78s**, all six migrations applied, repeat migration was a no-op, and the migration ledger checksums matched. The test service uses its own PostgreSQL container, database, credentials, network and disposable data directory. It does not use the development database. The integration test requires PostgreSQL 16; without explicit live DB configuration, host-side tests skip it.
 
 To run only the host-side unit tests (optional):
 

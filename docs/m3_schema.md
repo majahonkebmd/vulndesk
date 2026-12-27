@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-M2 design was merged in PR #4 and independently validated on Windows. M3 implements its target in executable PostgreSQL 16 SQL. The local authoring workspace can check source consistency and Python compilation, but does not have Docker, PostgreSQL, psycopg or pytest; **live PostgreSQL execution is not yet verified**. Do not treat a source checker as an integration-test pass.
+M2 design was merged in PR #4 and independently validated on Windows. M3 implements its target in executable PostgreSQL 16 SQL. The source checkers and Python compilation passed in the authoring workspace. The user then ran the isolated Docker test suite and development migrations on Windows on 2026-12-27: **57 tests passed in 0.78s**, and all six migrations applied with a successful repeat/checksum check. This is actual PostgreSQL runtime evidence; the original source checks alone did not establish runtime correctness.
 
 ### Implementation
 
@@ -80,6 +80,40 @@ PASS: Python source compiles; 17 M3 PostgreSQL test functions present (including
 M3 source validation passed. Live PostgreSQL tests still required.
 ```
 
-M1 and M2 offline design regression checks also passed. Runtime evidence must be captured from the isolated Docker profile before M3 is considered completed.
+M1 and M2 offline regression checks also passed.
+
+## Recorded Windows Docker runtime evidence — 2026-12-27
+
+Implementation commit: `7db1a7fca7ba66e258d6c21ef6d47000b4573f32` (PR #5). The project owner reported all three static validators passing and the following isolated integration suite output:
+
+```text
+Container vulndesk-test-db-1 Healthy
+......................................................... [100%]
+57 passed in 0.78s
+```
+
+The development app and database containers both reported healthy. Explicit migrations then produced:
+
+```text
+Applied: 001_initial_schema.sql
+Applied: 002_users_and_roles.sql
+Applied: 003_vulnerability_data.sql
+Applied: 004_findings_and_assets.sql
+Applied: 005_indexes_and_constraints.sql
+Applied: 007_read_views.sql
+Schema migrations complete.
+No pending migrations; checksums match.
+All migrations applied; checksums match.
+```
+
+| Acceptance check | Observed result |
+| --- | --- |
+| M0–M3 automated tests (includes live schema introspection and constraint tests) | 57 passed, no failures or skips |
+| Development build and service readiness | Both containers healthy |
+| Initial development migration | Six applied successfully |
+| Repeated migration | No pending migrations; checksums match |
+| Explicit migration history check | All migrations applied; checksums match |
+
+This establishes M3 acceptance for the core schema and migration runner. A separate development `SELECT count(*)` and `scripts.check_env` output were not included in the supplied terminal log; the isolated test suite performed the live catalog and connectivity assertions. Authorization/RLS, importer verification and complete workflow enforcement remain later milestones.
 
 References: [PostgreSQL 16 CREATE TABLE](https://www.postgresql.org/docs/16/sql-createtable.html), [array functions](https://www.postgresql.org/docs/16/functions-array.html), [constraints](https://www.postgresql.org/docs/16/ddl-constraints.html), [FIRST CVSS v3.1 specification](https://www.first.org/cvss/v3.1/specification-document).

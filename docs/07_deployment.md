@@ -41,7 +41,7 @@ On PowerShell, inspect the health response with:
 Invoke-RestMethod http://127.0.0.1:8000/health
 ```
 
-Actual Windows validation: Docker Engine 29.10.2, Compose v5.8.1, PostgreSQL 16.16, both development services healthy and 6 tests passed. See [M0 evidence](m0_environment.md).
+Actual M0 Windows validation: Docker Engine 29.10.2, Compose v5.8.1, PostgreSQL 16.16, both development services healthy and 6 tests passed. See [M0 evidence](m0_environment.md). M3 Windows Docker validation: 57 tests passed in 0.78s; both development services healthy; six migrations applied, rerun was a no-op and checksums matched. See [M3 evidence](m3_schema.md).
 
 ## Shutdown and disposable test reset
 
