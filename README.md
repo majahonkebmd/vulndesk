@@ -6,9 +6,11 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 
 **M0 — Environment setup: completed and verified.** The Windows Docker build, healthy development containers, PostgreSQL connectivity, six automated tests and container recreation passed. See [the verification evidence](docs/m0_environment.md) for versions, test results and limitations.
 
-**M1 — Requirements analysis and conceptual design: design baseline prepared and statically validated.** The 15-entity conceptual model, 14 functional and six non-functional requirements, data dictionary and planned test cases are ready for review. The application schema and workflows are not yet implemented.
+**M1 — Requirements analysis and conceptual design: completed and statically validated.** The conceptual model, 14 functional and six non-functional requirements, data dictionary, rendered ER overview and requirement-to-test traceability are merged in PR #3. The design checker passed locally.
 
-**Next: M2 — Relational mapping and normalization.** Convert the conceptual model into a relational schema and analyze functional dependencies before writing production DDL.
+**M2 — Relational mapping and normalization: design prepared and statically validated.** The 15-table target includes 20 foreign-key roles, explicit PostgreSQL types and integrity rules, candidate keys and functional-dependency analysis, including documented controlled physical/conditional normalization exceptions.
+
+**Next: M3 — Database schema implementation.** Implement and test the target in PostgreSQL; M2 does not install application tables or implement authorization/workflows.
 
 ### Design documentation
 
@@ -18,8 +20,19 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 - [Design decisions](docs/decisions.md)
 - [Requirement-to-test traceability](tests/test_cases.md)
 - [M1 validation evidence](docs/m1_validation.md)
+- [ER-to-relational mapping](docs/03_schema_mapping.md)
+- [Functional dependencies and normalization](docs/04_normalization.md)
+- [Machine-readable schema contract](docs/schema_contract.json)
+- [M2 validation evidence](docs/m2_validation.md)
 
-To verify M1's documentation without Docker, run `python scripts/validate_m1.py`.
+To verify the design documentation without Docker, run:
+
+```bash
+python scripts/validate_m1.py
+python scripts/validate_m2.py
+```
+
+These checks are design-time checks, not database integration tests.
 
 ### Requirements
 

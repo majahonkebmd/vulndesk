@@ -1,6 +1,6 @@
-# VulnDesk — Design decisions (M1 baseline)
+# VulnDesk — Design decisions (M1 baseline + M2 refinement)
 
-These are explicit proposed design contracts for review. The corresponding relational mapping and detailed functional-dependency analysis belong to M2; database enforcement and tests belong to M3 and later milestones. No SQL changes are included in M1.
+These are explicit project design contracts for review. M1 defined the conceptual baseline; M2 refines it into the [relational mapping](03_schema_mapping.md), [normalization analysis](04_normalization.md) and [schema contract](schema_contract.json). Database enforcement and runtime tests belong to M3 and later milestones. Neither M1 nor M2 changes executable DDL.
 
 | ID | Decision and rationale | Verification target |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ These are explicit proposed design contracts for review. The corresponding relat
 | D07 | Ticket lifecycle and ownership rules below. Only authorized active actors; eligible assignee = active analyst in finding asset's team; admin may assign/reassign across teams explicitly but cannot self-claim as an unteamed user. Creation/claim/transition/comment and required audit event atomic; history immutable. | TKT-01..09, AUDIT-01..04, CONC-01 |
 | D08 | Normal app startup must never drop tables or silently reinitialize data. Fresh migrations are explicit and reset tooling is limited to disposable test/dev by deliberate confirmation. | DEPLOY-01/02; schema tests M3 |
 | D09 | Browser supplies input, never trusted identity/team/role. Session identity verified server-side, then transaction-local DB context; restricted non-owner role, RLS USING/WITH CHECK and narrowly scoped functions; fail closed with missing context. Private service DB credentials not disclosed to end users. | RLS-01..04, AUTH and route tests |
-| D10 | Deterministic provisional risk order: KEV membership in loaded snapshot (known member first), CVSS v3.1 descending with unknown last, latest EPSS descending unknown last, asset criticality descending, finding_id ascending. Label heuristic; filter current_match separately. Proposed internal SLA calendar days per priority: P1=7, P2=14, P3=30, P4=90; snapshot due date at creation, at UTC calendar date + SLA days. Distinct from external CISA deadlines. Policy may be reviewed in M2 before implementation. | RISK-01..04, TKT-01, DASH-01..03 |
+| D10 | Deterministic provisional risk order: KEV membership in loaded snapshot (known member first), CVSS v3.1 descending with unknown last, latest EPSS descending unknown last, asset criticality descending, finding_id ascending. Label heuristic; filter current_match separately. Proposed internal SLA calendar days per priority: P1=7, P2=14, P3=30, P4=90; snapshot due date at creation, at UTC calendar date + SLA days. Distinct from external CISA deadlines. M2 retains this provisional policy and snapshots the deadline; implementation pending. | RISK-01..04, TKT-01, DASH-01..03 |
 
 ## Ticket and finding lifecycle contract
 
@@ -44,6 +44,16 @@ For every successful ticket creation/claim/status change/reassignment/comment, a
 - Delete an asset only if no tickets exist (including closed) under any finding; then remove associated software/findings. Delete users only if no ticket or audit reference; do not delete tickets/events through application. Teams delete only if no users/assets. FK restrict/transaction enforcement to be mapped in M2/M3.
 - Known vs unknown: normalized version missing is unsupported, null CVSS/EPSS unknown, KEV absence only not present in imported snapshot. Risk values are signals, not confirmed exploitation.
 
-## Outstanding work for M2
+## M2 refinements and implementation handoff
 
-Confirm physical types, expression uniqueness constraints, nullable flags and normalized comparator; map all foreign keys/role constraints; document functional dependencies and BCNF exceptions; select enforcement strategy for cross-row and transactional conditions. D01/D02/D05/D07/D10 are proposed policy choices for this prototype, not independently established industry standards.
+M2 retains the ten M1 decisions and makes their target enforcement explicit. The following choices are design defaults for the course prototype, subject to review before implementation; they are not external industry standards.
+
+- **D01/D02 (version and affected interval):** use a generated immutable BIGINT[] normalization of supported original version strings, canonical non-negative numeric components, trailing-zero elimination (minimum length one), lexicographic numeric ordering, paired nullable bound/inclusive fields, and NULL-aware uniqueness for identical affected criteria. Both bounds absent is accepted only with explicit supported all-versions provenance from the importer. Unsupported inputs stay available as inventory facts but never automatically match.
+- **D03/D04 (schema and normalization):** all 15 relations and 20 FK roles retained. Use explicit PK/FK types and RESTRICT by default with limited documented CASCADE. Case-insensitive uniqueness for canonical names and usernames; nullable email is only a conditional identifier. The normalization document formally distinguishes global key dependencies from generated-version, CVSS-vector and fixed-policy deadline dependencies.
+- **D05 (finding refresh):** unique (asset_id,cve_id), monotone review timestamps, deduplicated matches and one evaluation timestamp per refresh; no automatic ticket creation or closure. Re-exposure opens fixed/accepted-risk finding for review; previous history remains.
+- **D06 (public metrics):** preserve score-only or unknown CVSS data; if a vector is supplied validate consistent CVSS v3.1 base score during source import. Check source timestamp order and KEV due date not earlier than date_added; reject/report anomalous data rather than invent dates.
+- **D07/D09 (workflow and authorization):** one active ticket per finding is an integrity index, not a benchmark-only index. All user workflow events require an authenticated actor, one atomic append per action and immutable history. Serialize updates using a consistent user→team→finding→ticket locking order (global admin eligibility changes serialized first if necessary); reread state after locks. Use restricted non-owner role and transaction-local verified context in M5/M7.
+- **D08 (DDL):** dependency-ordered, explicit, non-destructive schema setup. Performance-only indexes are deferred to M9; integrity constraints remain in both benchmark conditions.
+- **D10 (risk and SLA):** retain the provisional ranking and P1–P4 = 7/14/30/90 calendar days. Priority and creation time immutable; store due date as a creation-time snapshot, not a value silently recomputed after later policy changes. Internal deadlines are distinct from KEV source due dates.
+
+**Next — M3:** implement SQL functions for canonical versions, tables, keys, checks and relation integrity and run real PostgreSQL integration tests; later milestones implement ingestion, RLS, and workflow transactions. See [M2 validation evidence](m2_validation.md) for the design-only test results.
