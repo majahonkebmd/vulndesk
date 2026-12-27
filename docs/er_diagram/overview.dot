@@ -1,0 +1,45 @@
+digraph VulnDesk {
+  graph [rankdir=LR, bgcolor="white", pad=0.22, nodesep=0.4, ranksep=1.1,
+         fontname="DejaVu Sans", fontsize=15, labelloc=t, label="VulnDesk  |  Conceptual ER model (key-level overview)"];
+  node [shape=plain, fontname="DejaVu Sans", fontsize=11];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#44566c", fontcolor="#334155", dir=none, labeldistance=1.5];
+  subgraph cluster_catalog {
+    label="Public vulnerability catalog (8)"; color="#64748b"; style="rounded"; fontcolor="#21354a";
+    vendor [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceaf5"><B>vendor</B></TD></TR><TR><TD ALIGN="LEFT">PK vendor_id</TD></TR></TABLE>>];
+    product [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceaf5"><B>product</B></TD></TR><TR><TD ALIGN="LEFT">PK product_id<BR/>FK vendor_id</TD></TR></TABLE>>];
+    vulnerability [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceaf5"><B>vulnerability</B></TD></TR><TR><TD ALIGN="LEFT">PK cve_id</TD></TR></TABLE>>];
+    cwe [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceaf5"><B>cwe</B></TD></TR><TR><TD ALIGN="LEFT">PK cwe_id</TD></TR></TABLE>>];
+    kev_entry [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceaf5"><B>kev_entry</B></TD></TR><TR><TD ALIGN="LEFT">PK/FK cve_id</TD></TR></TABLE>>];
+    vulnerability_cwe [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceaf5"><B>vulnerability_cwe</B></TD></TR><TR><TD ALIGN="LEFT">PK/FK cve_id<BR/>PK/FK cwe_id</TD></TR></TABLE>>];
+    vuln_affected_product [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceaf5"><B>vuln_affected_product</B></TD></TR><TR><TD ALIGN="LEFT">PK affected_id<BR/>FK cve_id, product_id</TD></TR></TABLE>>];
+    epss_score [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceaf5"><B>epss_score</B></TD></TR><TR><TD ALIGN="LEFT">PK/FK cve_id<BR/>PK score_date</TD></TR></TABLE>>];
+    vendor -> product [taillabel="1",headlabel="0..N",style=dashed,label="makes"];
+    vulnerability -> kev_entry [taillabel="1",headlabel="0..1",label="may have"];
+    vulnerability -> epss_score [taillabel="1",headlabel="0..N",label="scores"];
+    vulnerability -> vulnerability_cwe [taillabel="1",headlabel="0..N"];
+    cwe -> vulnerability_cwe [taillabel="1",headlabel="0..N"];
+    product -> vuln_affected_product [taillabel="1",headlabel="0..N",style=dashed];
+    vulnerability -> vuln_affected_product [taillabel="1",headlabel="0..N",style=dashed];
+  }
+  subgraph cluster_ops {
+    label="Team-owned inventory and remediation (7)"; labeljust=l; color="#64748b"; style="rounded"; fontcolor="#244236";
+    team [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceee3"><B>team</B></TD></TR><TR><TD ALIGN="LEFT">PK team_id</TD></TR></TABLE>>];
+    app_user [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceee3"><B>app_user</B></TD></TR><TR><TD ALIGN="LEFT">PK user_id<BR/>FK team_id (optional)</TD></TR></TABLE>>];
+    asset [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceee3"><B>asset</B></TD></TR><TR><TD ALIGN="LEFT">PK asset_id<BR/>FK team_id</TD></TR></TABLE>>];
+    asset_software [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceee3"><B>asset_software</B></TD></TR><TR><TD ALIGN="LEFT">PK/FK asset_id<BR/>PK/FK product_id<BR/>PK version_text</TD></TR></TABLE>>];
+    finding [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceee3"><B>finding</B></TD></TR><TR><TD ALIGN="LEFT">PK finding_id<BR/>FK asset_id, cve_id</TD></TR></TABLE>>];
+    ticket [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceee3"><B>ticket</B></TD></TR><TR><TD ALIGN="LEFT">PK ticket_id<BR/>FK finding_id<BR/>FK created_by, assignee_id*</TD></TR></TABLE>>];
+    ticket_event [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#64748b"><TR><TD BGCOLOR="#dceee3"><B>ticket_event</B></TD></TR><TR><TD ALIGN="LEFT">PK event_id<BR/>FK ticket_id<BR/>FK actor_id*, old/new_assignee_id*</TD></TR></TABLE>>];
+    team -> app_user [taillabel="0..1",headlabel="0..N",style=dashed,label="membership"];
+    team -> asset [taillabel="1",headlabel="0..N",style=dashed,label="owns"];
+    asset -> asset_software [taillabel="1",headlabel="0..N"];
+    asset -> finding [taillabel="1",headlabel="0..N",style=dashed];
+    finding -> ticket [taillabel="1",headlabel="0..N",style=dashed,label="remediation"];
+    ticket -> ticket_event [taillabel="1",headlabel="1..N",style=dashed,label="logs"];
+    app_user -> ticket [style=dashed,label="creator: 1 / 0..N\nassignee: 0..1 / 0..N"];
+    app_user -> ticket_event [style=dashed,label="actor, old/new assignee\n(each: 0..1 / 0..N)"];
+  }
+  product -> asset_software [taillabel="1",headlabel="0..N",color="#254a70",penwidth=1.5];
+  vulnerability -> finding [taillabel="1",headlabel="0..N",style=dashed,color="#254a70",penwidth=1.5];
+  legend [shape=note,label="Solid: identifying\nDashed: non-identifying\n* optional FK\nA number at an endpoint is the possible\ncount of that entity for one record at the other end.\nGrouped labels: A per B / B per A.",fontsize=9];
+}

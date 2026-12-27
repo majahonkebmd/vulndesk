@@ -6,7 +6,20 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 
 **M0 — Environment setup: completed and verified.** The Windows Docker build, healthy development containers, PostgreSQL connectivity, six automated tests and container recreation passed. See [the verification evidence](docs/m0_environment.md) for versions, test results and limitations.
 
-**Next: M1 — Requirements analysis and conceptual design.** The ER model, database tables, seed pipeline, authentication and workflows are intentionally reserved for subsequent milestones.
+**M1 — Requirements analysis and conceptual design: design baseline prepared and statically validated.** The 15-entity conceptual model, 14 functional and six non-functional requirements, data dictionary and planned test cases are ready for review. The application schema and workflows are not yet implemented.
+
+**Next: M2 — Relational mapping and normalization.** Convert the conceptual model into a relational schema and analyze functional dependencies before writing production DDL.
+
+### Design documentation
+
+- [Requirements analysis](docs/01_requirements.md)
+- [Conceptual design and ER diagram](docs/02_conceptual_design.md)
+- [Data dictionary](docs/data_dictionary.md)
+- [Design decisions](docs/decisions.md)
+- [Requirement-to-test traceability](tests/test_cases.md)
+- [M1 validation evidence](docs/m1_validation.md)
+
+To verify M1's documentation without Docker, run `python scripts/validate_m1.py`.
 
 ### Requirements
 
