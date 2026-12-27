@@ -1,0 +1,6 @@
+{% if result.pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+{% if result.number>1 %}<a href="{{ url_for(endpoint,page=result.number-1,**params) }}">Previous</a>{% endif %}
+<span>Page {{ result.number }} of {{ result.pages }}</span>
+{% if result.number<result.pages %}<a href="{{ url_for(endpoint,page=result.number+1,**params) }}">Next</a>{% endif %}
+</nav>{% endif %}

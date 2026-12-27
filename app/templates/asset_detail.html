@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ asset.hostname }} · VulnDesk{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('inventory.index') }}">All assets</a></p>
+<div class="page-heading"><h1>{{ asset.hostname }}</h1>
+{% if g.actor.role in ['admin','analyst'] %}<div class="actions"><a class="button" href="{{ url_for('inventory.edit',asset_id=asset.asset_id) }}">Edit</a><a class="button danger" href="{{ url_for('inventory.delete',asset_id=asset.asset_id) }}">Delete asset</a></div>{% endif %}</div>
+<section class="panel"><dl class="facts"><div><dt>Team</dt><dd>{{ asset.team_name }}</dd></div><div><dt>IP address</dt><dd>{{ asset.ip_address or 'Not recorded' }}</dd></div><div><dt>Environment</dt><dd>{{ asset.environment }}</dd></div><div><dt>Criticality</dt><dd>{{ asset.criticality }} / 5</dd></div><div><dt>Created</dt><dd>{{ asset.created_at.strftime('%Y-%m-%d') }}</dd></div></dl></section>
+<section class="panel"><div class="results-heading"><h2>Installed software ({{ result.total }})</h2>{% if g.actor.role in ['admin','analyst'] %}<a class="button" href="{{ url_for('inventory.software_create',asset_id=asset.asset_id) }}">Add software</a>{% endif %}</div>
+<p class="muted">Unsupported versions remain in the inventory but cannot be automatically matched. No match does not establish safety.</p>
+{% if result.rows %}<div class="table-scroll"><table><thead><tr><th>Vendor / product</th><th>Original version</th><th>Matchability</th><th>Installed</th>{% if g.actor.role in ['admin','analyst'] %}<th>Actions</th>{% endif %}</tr></thead><tbody>
+{% for row in result.rows %}<tr><td>{{ row.vendor }} / {{ row.product }}</td><td class="version">{{ row.version_text }}</td><td>{% if row.version_norm is not none %}<span class="tag good">Supported</span><small>{{ row.version_norm|join('.') }}</small>{% else %}<span class="tag warning">Unmatchable</span>{% endif %}</td><td>{{ row.installed_at or 'Unknown' }}</td>{% if g.actor.role in ['admin','analyst'] %}<td><div class="actions"><a href="{{ url_for('inventory.software_edit',asset_id=asset.asset_id,old_product_id=row.product_id,old_version_text=row.version_text) }}">Edit</a><a href="{{ url_for('inventory.software_delete',asset_id=asset.asset_id,old_product_id=row.product_id,old_version_text=row.version_text) }}">Remove</a></div></td>{% endif %}</tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="empty">No installed software recorded.</p>{% endif %}
+{% set endpoint='inventory.detail' %}{% set params={'asset_id':asset.asset_id} %}{% include 'pagination.html' %}
+</section>{% endblock %}

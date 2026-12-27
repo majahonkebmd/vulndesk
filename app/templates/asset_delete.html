@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}Delete asset · VulnDesk{% endblock %}
+{% block content %}<section class="panel form-panel"><h1>Delete asset</h1><p>Delete <strong>{{ asset.hostname }}</strong> from <strong>{{ asset.team_name }}</strong>?</p><p>This removes associated installed software and unreferenced findings. Assets with remediation ticket history cannot be deleted.</p>
+<form method="post" class="actions"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Delete permanently</button><a href="{{ url_for('inventory.detail',asset_id=asset.asset_id) }}">Cancel</a></form></section>{% endblock %}
