@@ -11,7 +11,7 @@ def main():
     source=ast.parse((ROOT/"scripts/migrate.py").read_text(encoding="utf-8"))
     names=next(ast.literal_eval(n.value) for n in source.body if isinstance(n,ast.Assign)
                and any(isinstance(t,ast.Name) and t.id=="MIGRATIONS" for t in n.targets))
-    assert names==("001_initial_schema.sql","002_users_and_roles.sql","003_vulnerability_data.sql",
+    assert names[:7]==("001_initial_schema.sql","002_users_and_roles.sql","003_vulnerability_data.sql",
                    "004_findings_and_assets.sql","005_indexes_and_constraints.sql","007_read_views.sql",
                    "008_seed_metadata.sql")
     for p in sorted((ROOT/"db/seed").glob("*.py")):

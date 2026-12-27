@@ -1,5 +1,7 @@
 # VulnDesk — M4 data collection, preprocessing and reproducible seeding
 
+> M5 upgrade note: the historical M4 commands below ran migrations inside the owner-backed app container. Beginning in M5 use the separate owner migration service documented in [M5 deployment](m5_auth_isolation.md); do not reimport an existing verified snapshot.
+
 ## Scope and status
 
 M3 was merged in PR #5 after **57 PostgreSQL tests passed** and the original six schema migrations and their checksums were verified. M4 adds an executable data pipeline, a compressed source-shaped synthetic fixture, manifest checks and database tests. The owner successfully ran the public collection, preparation, bundle verification, 78-test Docker suite, metadata migration and real development import on Windows on 2026-12-27. Exact replay and all six demonstration version checks passed. The committed fixture is fictional and never counts as public vulnerability intelligence.

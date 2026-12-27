@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Administration · VulnDesk{% endblock %}
+{% block content %}
+<h1>Administration</h1>
+<section class="panel"><h2>Accounts</h2>
+<p>Assign a role and team to approve an account. Pending and administrator accounts must not have a team.</p>
+{% for user in users %}
+<article class="record">
+<div><strong>{{ user.username }}</strong> · {{ user.role }} · {% if user.is_active %}Active{% else %}Inactive{% endif %}{% if user.full_name %}<p>{{ user.full_name }}</p>{% endif %}{% if user.email %}<p>{{ user.email }}</p>{% endif %}</div>
+<form method="post" action="{{ url_for('admin.change_user',user_id=user.user_id) }}" class="inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Role<select name="role">{% for role in ['pending','viewer','analyst','admin'] %}<option value="{{ role }}" {% if role==user.role %}selected{% endif %}>{{ role }}</option>{% endfor %}</select></label>
+<label>Team<select name="team_id"><option value="">No team</option>{% for team in teams %}<option value="{{ team.team_id }}" {% if team.team_id==user.team_id %}selected{% endif %}>{{ team.name }}</option>{% endfor %}</select></label>
+<label>Access<select name="active"><option value="true" {% if user.is_active %}selected{% endif %}>Active</option><option value="false" {% if not user.is_active %}selected{% endif %}>Inactive</option></select></label>
+<button>Save</button></form>
+<form method="post" action="{{ url_for('admin.delete_user',user_id=user.user_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Delete account (if unreferenced)</button></form>
+</article>{% else %}<p>No accounts.</p>{% endfor %}</section>
+<section class="panel"><h2>Teams</h2>
+<form method="post" action="{{ url_for('admin.create_team') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>New team name<input name="name" required maxlength="120"></label><button>Create team</button></form>
+{% for team in teams %}<article class="record"><form method="post" action="{{ url_for('admin.rename_team',team_id=team.team_id) }}" class="inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Team name<input name="name" value="{{ team.name }}" required maxlength="120"></label><button>Rename</button></form>
+<form method="post" action="{{ url_for('admin.delete_team',team_id=team.team_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Delete empty team</button></form></article>{% endfor %}
+</section>{% endblock %}

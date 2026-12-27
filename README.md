@@ -14,7 +14,9 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 
 **M4 — Public vulnerability data ingestion: implemented and verified on Windows Docker.** All 78 tests passed in 0.94s; the real public catalog contains 8,049 CVEs and 31,677 catalog rows. The two-team fictional demo and exact replay checks passed. See [M4 data pipeline](docs/m4_data_pipeline.md).
 
-**Next: M5 — Authentication, authorization and restricted database access.**
+**M5 — Authentication and authorization: implemented, offline checks passed; live Docker validation pending.** Login, registration, approval, account/team administration, server-side sessions and restricted-role RLS policies. See [M5 implementation](docs/m5_auth_isolation.md).
+
+**Next: M6 — Inventory and vulnerability catalog application features (after M5 verification).**
 
 ### Design documentation
 
@@ -30,6 +32,8 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 - [M2 validation evidence](docs/m2_validation.md)
 - [M3 schema and validation](docs/m3_schema.md)
 - [M4 pipeline and validation](docs/m4_data_pipeline.md)
+- [M5 authentication and isolation](docs/m5_auth_isolation.md)
+- [Application design](docs/05_app_design.md)
 - [Data snapshot instructions](data/README.md)
 
 To verify the design documentation without Docker, run:
@@ -39,6 +43,7 @@ python scripts/validate_m1.py
 python scripts/validate_m2.py
 python scripts/validate_m3.py
 python scripts/validate_m4.py
+python scripts/validate_m5.py
 ```
 
 These checks are design-time checks, not database integration tests.
@@ -55,11 +60,11 @@ From a fresh clone of the repository, run:
 
 ```bash
 python scripts/setup_env.py
+docker compose --profile migrate run --rm --build migrate
 docker compose up --build -d --wait
 docker compose ps
 docker compose exec app python -m scripts.check_env
-docker compose exec app python -m scripts.migrate
-docker compose exec app python -m scripts.migrate --check
+docker compose --profile migrate run --rm migrate python -m scripts.migrate --check
 ```
 
 Visit [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health). The expected response is:
@@ -100,8 +105,8 @@ Run the fetch and preparation commands on the host. Only the compressed, verifie
 python -m db.seed.fetch_data --sample quarterly --out data/raw/m4
 python -m db.seed.prepare_data --raw data/raw/m4 --out data/processed
 python -m db.seed.load_data --verify-only --bundle data/processed/catalog.json.gz --manifest data/processed/manifest.json
+docker compose --profile migrate run --rm --build migrate
 docker compose up --build -d --wait
-docker compose exec app python -m scripts.migrate
 docker compose --profile seed run --rm --build seed --demo
 docker compose --profile seed run --rm seed
 ```
@@ -130,4 +135,4 @@ See [M0 environment evidence](docs/m0_environment.md) for validation results and
 
 ### Development security
 
-The generated `.env` file is local-only and ignored by Git and Docker build context. PostgreSQL bootstrap users are privileged for this M0 development scaffold only; M5 must introduce separate restricted service roles and authorization policies before protected application functionality is exposed. The Flask development server is not a production deployment.
+The generated `.env` file is local-only and ignored by Git and Docker build context. The web service uses a restricted non-owner PostgreSQL login; owner credentials are confined to the migration/seed and separate test services. Sign in at http://127.0.0.1:8000/. The Flask development server is not a production deployment.

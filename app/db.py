@@ -40,3 +40,10 @@ def check_connection() -> bool:
     with connect() as conn, conn.cursor() as cursor:
         cursor.execute("SELECT 1")
         return cursor.fetchone() == (1,)
+
+
+def connect_web():
+    """HTTP traffic must never connect as the migration/seed owner."""
+    if os.environ.get("DB_USER") != "vulndesk_web":
+        raise DatabaseConfigurationError("Web database role is not configured.")
+    return connect()
