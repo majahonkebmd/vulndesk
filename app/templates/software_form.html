@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit software' if software else 'Add software' }} · VulnDesk{% endblock %}
+{% block content %}<p><a href="{{ url_for('inventory.detail',asset_id=asset.asset_id) }}">{{ asset.hostname }}</a></p>
+<section class="panel form-panel"><h1>{{ 'Edit software' if software else 'Add software' }}</h1><p class="muted">{{ asset.team_name }} · {{ asset.hostname }}</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if not products %}<p class="notice">No products have been imported. Load the verified public catalog before recording software.</p>{% else %}
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% if software %}<input type="hidden" name="old_product_id" value="{{ software.product_id }}"><input type="hidden" name="old_version_text" value="{{ software.version_text }}">{% endif %}
+<label>Catalog product<select name="product_id" required><option value="">Select a vendor / product</option>{% for p in products %}<option value="{{ p.product_id }}" {% if values.get('product_id','')|string==p.product_id|string %}selected{% endif %}>{{ p.vendor }} / {{ p.product }}</option>{% endfor %}</select></label>
+<label>Installed version<input name="version_text" value="{{ values.get('version_text','') }}" required maxlength="256"></label><p class="muted">Keep the original version. Non-numeric or unsupported versions are marked unmatchable.</p>
+<label>Installation date (optional)<input type="date" name="installed_at" value="{{ values.get('installed_at','') or '' }}"></label>
+<button>{{ 'Save changes' if software else 'Add software' }}</button></form>{% endif %}
+</section>{% endblock %}

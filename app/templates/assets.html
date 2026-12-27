@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Inventory · VulnDesk{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Inventory</h1><p class="muted">Assets and installed software</p></div>
+{% if g.actor.role in ['admin','analyst'] %}<a class="button" href="{{ url_for('inventory.create',team_id=filters.team_id or '') }}">Add asset</a>{% endif %}</div>
+<section class="panel">
+<form method="get" class="filters">
+<label>Hostname or IP<input name="q" value="{{ filters.q }}" maxlength="200" placeholder="Search assets"></label>
+{% if g.actor.role=='admin' %}<label>Team<select name="team_id"><option value="">All teams</option>{% for team in teams %}<option value="{{ team.team_id }}" {% if filters.team_id==team.team_id %}selected{% endif %}>{{ team.name }}</option>{% endfor %}</select></label>{% endif %}
+<label>Environment<select name="environment"><option value="">All</option>{% for env in environments %}<option value="{{ env }}" {% if filters.environment==env %}selected{% endif %}>{{ env }}</option>{% endfor %}</select></label>
+<label>Criticality<select name="criticality"><option value="">All</option>{% for n in range(1,6) %}<option value="{{ n }}" {% if filters.criticality==n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+<label>Installed vendor/product<input name="product" value="{{ filters.product }}" maxlength="200"></label>
+<div class="filter-actions"><button>Filter</button><a href="{{ url_for('inventory.index') }}">Clear</a></div>
+</form></section>
+<section class="panel">
+<div class="results-heading"><h2>Assets</h2><span class="muted">{{ result.total }} result(s)</span></div>
+{% if result.rows %}<div class="table-scroll"><table><thead><tr><th>Hostname</th><th>Team</th><th>IP address</th><th>Environment</th><th>Criticality</th><th>Software</th></tr></thead><tbody>
+{% for row in result.rows %}<tr><td><a href="{{ url_for('inventory.detail',asset_id=row.asset_id) }}">{{ row.hostname }}</a></td><td>{{ row.team_name }}</td><td>{{ row.ip_address or 'Not recorded' }}</td><td>{{ row.environment }}</td><td>{{ row.criticality }}</td><td>{{ row.software_count }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="empty">No assets match your filters.</p>{% endif %}
+{% set endpoint='inventory.index' %}{% set params=filters %}{% include 'pagination.html' %}
+</section>
+{% endblock %}

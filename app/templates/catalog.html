@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}CVE catalog · VulnDesk{% endblock %}
+{% block content %}
+<h1>Vulnerability catalog</h1><p class="muted">Read-only imported public intelligence. This subset is not a complete vulnerability database.</p>
+<section class="panel"><form method="get" class="filters">
+<label>CVE ID or description<input name="q" value="{{ filters.q }}" maxlength="200"></label>
+<label>Severity<select name="severity"><option value="">All</option>{% for severity in severities %}<option value="{{ severity }}" {% if filters.severity==severity %}selected{% endif %}>{{ severity|capitalize }}</option>{% endfor %}</select></label>
+<label>KEV membership<select name="kev"><option value="">All</option><option value="yes" {% if filters.kev=='yes' %}selected{% endif %}>Listed</option><option value="no" {% if filters.kev=='no' %}selected{% endif %}>Not listed in snapshot</option></select></label>
+<label>Vendor<input name="vendor" value="{{ filters.vendor }}" maxlength="200"></label><label>Product<input name="product" value="{{ filters.product }}" maxlength="200"></label>
+<div class="filter-actions"><button>Filter</button><a href="{{ url_for('catalog.index') }}">Clear</a></div></form></section>
+<section class="panel"><div class="results-heading"><h2>CVEs</h2><span class="muted">{{ result.total }} result(s)</span></div>
+{% if result.rows %}<div class="table-scroll"><table><thead><tr><th>CVE / summary</th><th>CVSS v3.1</th><th>Severity</th><th>KEV</th><th>Published</th></tr></thead><tbody>
+{% for row in result.rows %}<tr><td><a class="cve-link" href="{{ url_for('catalog.detail',cve_id=row.cve_id) }}">{{ row.cve_id }}</a><p class="excerpt">{{ row.excerpt }}{% if row.excerpt|length==250 %}…{% endif %}</p></td><td>{{ row.cvss_score if row.cvss_score is not none else 'Unknown' }}</td><td><span class="tag severity-{{ row.severity }}">{{ row.severity|capitalize }}</span></td><td>{{ 'Listed' if row.in_kev else 'Not listed' }}</td><td>{{ row.published_at.strftime('%Y-%m-%d') }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="empty">No CVEs match your filters.</p>{% endif %}
+{% set endpoint='catalog.index' %}{% set params=filters %}{% include 'pagination.html' %}
+</section>{% endblock %}

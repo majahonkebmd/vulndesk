@@ -9,6 +9,9 @@ from . import auth, db, errors
 from .repositories import accounts
 from .routes.auth_routes import bp as auth_bp
 from .routes.admin_routes import bp as admin_bp
+from .routes.inventory_routes import bp as inventory_bp
+from .routes.catalog_routes import bp as catalog_bp
+from .validation import range_label
 
 
 def create_app(config=None) -> Flask:
@@ -26,6 +29,9 @@ def create_app(config=None) -> Flask:
         app.config.update(config)
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(inventory_bp)
+    app.register_blueprint(catalog_bp)
+    app.jinja_env.globals["range_label"] = range_label
     app.jinja_env.globals["csrf_token"] = auth.csrf_token
 
     @app.before_request

@@ -1,6 +1,6 @@
 # M5 — Authentication, authorization and database isolation
 
-**Status:** Implemented; offline source checks and environment upgrade tests passed. PostgreSQL 16 restricted-login and Flask integration tests must still pass on the Windows Docker host before M5 is accepted. M0–M4 historical evidence remains unchanged.
+**Status:** Implemented, live-verified on Windows Docker, and merged in PR #7. M0–M4 historical evidence remains unchanged.
 
 ## Implemented scope
 
@@ -47,6 +47,6 @@ The setup helper appends missing secrets without rotating existing passwords. Mi
 
 Offline: M1/M2/M3 source checks, 16 M4 preparation tests, M5 RLS/source checks and three environment upgrade tests passed in the implementation workspace. New live tests in `tests/test_m5_auth.py` use actual restricted logins and independent owner connections; verify no context, pending, both team scopes, viewer denial, admin access, transaction reset, blocked cross-team writes, last-admin/work protections, real registration, generic login and lockout, logout revocation, expiry, CSRF, approval and deactivation.
 
-Live test output has not yet been collected: the implementation workspace lacks Docker/PostgreSQL and installed application dependencies. Record the actual run and migration/health results after host execution; do not claim runtime verification in advance.
+**Live verification (Windows Docker, 2026-12-27, M5 commit `1709c2d99cebd621778b25ecfe6e74e8160180c8`):** The supplied terminal log reports `98 passed in 2.21s` on the isolated test profile. Migration 009 applied; the restricted web login was provisioned; the explicit migration check reported all migration checksums matched. Development app and database containers became healthy, and `scripts.check_env` reported Python 3.12.16, Flask 3.1.2, psycopg 3.2.12, pytest 8.4.2, PostgreSQL 16.16, database `vulndesk_dev`, and `SELECT 1: PASS`. PR #7 is merged. No claim is made about unrecorded manual browser checks.
 
 References: [PostgreSQL 16 row security policies](https://www.postgresql.org/docs/16/ddl-rowsecurity.html), [safe SECURITY DEFINER functions](https://www.postgresql.org/docs/16/sql-createfunction.html), [Flask session configuration](https://flask.palletsprojects.com/en/stable/config/).

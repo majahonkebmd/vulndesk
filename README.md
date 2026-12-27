@@ -14,9 +14,11 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 
 **M4 — Public vulnerability data ingestion: implemented and verified on Windows Docker.** All 78 tests passed in 0.94s; the real public catalog contains 8,049 CVEs and 31,677 catalog rows. The two-team fictional demo and exact replay checks passed. See [M4 data pipeline](docs/m4_data_pipeline.md).
 
-**M5 — Authentication and authorization: implemented, offline checks passed; live Docker validation pending.** Login, registration, approval, account/team administration, server-side sessions and restricted-role RLS policies. See [M5 implementation](docs/m5_auth_isolation.md).
+**M5 — Authentication and authorization: verified and merged in PR #7.** All 98 Docker tests passed in 2.21s; migration 009 applied, checksums matched, and restricted web connectivity passed. Login, registration, approval, account/team administration, server-side sessions and restricted-role RLS policies. See [M5 implementation](docs/m5_auth_isolation.md).
 
-**Next: M6 — Inventory and vulnerability catalog application features (after M5 verification).**
+**M6 — Inventory and vulnerability catalog: implemented and verified on Windows Docker.** All 113 tests passed in 3.43s; app/database containers healthy and PostgreSQL connectivity passed. Role-scoped inventory CRUD, installed software, filtered/paginated read-only CVE catalog, and detail views. See [M6 implementation](docs/m6_inventory_catalog.md).
+
+**Next: M7 — Findings and remediation workflow.**
 
 ### Design documentation
 
@@ -33,6 +35,7 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 - [M3 schema and validation](docs/m3_schema.md)
 - [M4 pipeline and validation](docs/m4_data_pipeline.md)
 - [M5 authentication and isolation](docs/m5_auth_isolation.md)
+- [M6 inventory and vulnerability catalog](docs/m6_inventory_catalog.md)
 - [Application design](docs/05_app_design.md)
 - [Data snapshot instructions](data/README.md)
 
@@ -44,6 +47,7 @@ python scripts/validate_m2.py
 python scripts/validate_m3.py
 python scripts/validate_m4.py
 python scripts/validate_m5.py
+python scripts/validate_m6.py
 ```
 
 These checks are design-time checks, not database integration tests.
