@@ -16,9 +16,9 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 
 **M5 — Authentication and authorization: verified and merged in PR #7.** All 98 Docker tests passed in 2.21s; migration 009 applied, checksums matched, and restricted web connectivity passed. Login, registration, approval, account/team administration, server-side sessions and restricted-role RLS policies. See [M5 implementation](docs/m5_auth_isolation.md).
 
-**M6 — Inventory and vulnerability catalog: implemented, offline checks passed; Docker verification pending.** Role-scoped inventory CRUD, installed software, filtered/paginated read-only CVE catalog, and detail views. See [M6 implementation](docs/m6_inventory_catalog.md).
+**M6 — Inventory and vulnerability catalog: implemented and verified on Windows Docker.** All 113 tests passed in 3.43s; app/database containers healthy and PostgreSQL connectivity passed. Role-scoped inventory CRUD, installed software, filtered/paginated read-only CVE catalog, and detail views. See [M6 implementation](docs/m6_inventory_catalog.md).
 
-**Next: M7 — Findings and remediation workflow (after M6 verification).**
+**Next: M7 — Findings and remediation workflow.**
 
 ### Design documentation
 

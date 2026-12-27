@@ -1,6 +1,6 @@
 # M6 — Inventory and vulnerability catalog
 
-**Status:** Implemented; source validation, six dependency-free field/range tests, Jinja template compilation and eight representative mock-template renders passed in the implementation workspace. The nine new live integration test cases require the Windows Docker host. No new SQL migration, package or data import is required; existing applied migrations and M4 catalog are unchanged.
+**Status:** Implemented and verified on Windows Docker; source validation, six dependency-free field/range tests, Jinja template compilation and eight representative mock-template renders passed in the implementation workspace. The nine new live integration test cases passed on the Windows Docker host. No new SQL migration, package or data import is required; existing applied migrations and M4 catalog are unchanged.
 
 ## Scope and acceptance mapping
 
@@ -45,4 +45,15 @@ No migration/seed rerun or volume reset needed after M5. Visit http://127.0.0.1:
 
 - M5 baseline: **98 passed in 2.21s** on Windows Docker; verified and merged PR #7.
 - M6: six unit tests in `tests/test_m6_validation.py` passed using Python stdlib. All Python compiles; source checks confirm the original migration sequence, route/repository structure and templates. System Jinja parsed all templates and rendered eight pages against mock rows, including escaped CVE description, pagination, decimal scores, and version labels.
-- Nine live test cases in `tests/test_m6_inventory_catalog.py`: real restricted web connection, two teams and all roles; CRUD, protected deletion/rollback (open and closed ticket), duplicate/FK/invalid values, filtered lists and 25-row page boundary, multiple affected rows and CWEs without duplication, latest score, zero versus unknown and injection-shaped search. The fixture uses an isolated disposable database and removes its own committed records. These tests have not yet been run here; the workspace lacks Flask, psycopg3, pytest and PostgreSQL server/Docker. Record actual output after host execution.
+- Nine live test cases in `tests/test_m6_inventory_catalog.py`: real restricted web connection, two teams and all roles; CRUD, protected deletion/rollback (open and closed ticket), duplicate/FK/invalid values, filtered lists and 25-row page boundary, multiple affected rows and CWEs without duplication, latest score, zero versus unknown and injection-shaped search. The fixture uses an isolated disposable database and removes its own committed records. All nine live test cases passed in the supplied Windows Docker run.
+
+### Windows Docker verification (2026-12-27)
+
+Implementation commit: `604a5f4181ee81ce23881e666439bb67fa410050`. The supplied terminal output confirms:
+
+- `python scripts/validate_m6.py`: all six tests passed, compile and migration-sequence checks passed.
+- Disposable Docker test profile: **113 passed in 3.43s** (98 M5 baseline + 6 M6 unit tests + 9 M6 live cases).
+- Rebuilt development app and database containers both healthy.
+- `scripts.check_env`: Python 3.12.16, Flask 3.1.2, psycopg 3.2.12, pytest 8.4.2, PostgreSQL 16.16, database `vulndesk_dev`, `SELECT 1: PASS`.
+
+No manual browser demonstration, separate migration-check execution, or performance benchmark is claimed from this output.

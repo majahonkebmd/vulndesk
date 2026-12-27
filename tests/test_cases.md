@@ -42,7 +42,7 @@ For each execution, record case ID, fixed inputs, command, expected, actual, pas
 
 `test_m5_setup.py` verifies creation and additive configuration upgrade (3 offline tests passed). `test_m5_auth.py` exercises actual restricted-role grants and RLS, account approval, lockout, logout, session expiry, CSRF and administration on the isolated PostgreSQL test profile. The Windows Docker run reported 98 tests passed in 2.21s; migration 009 and checksum validation, healthy services and connectivity passed. See docs/m5_auth_isolation.md. Follow-up M7–M8 workflow and final UI tests remain planned.
 
-## M6 implemented test evidence (runtime pending)
+## M6 implemented test evidence (runtime verified)
 
 | Test function in `test_m6_inventory_catalog.py` | Requirements / cases |
 | --- | --- |
@@ -53,4 +53,4 @@ For each execution, record case ID, fixed inputs, command, expected, actual, pas
 | asset filters and pagination | ASSET-06 |
 | catalog exact filters, detail, unknowns and pagination | CVE-01/02/03/04 |
 
-Six dependency-free validation tests passed. The nine M6 live test cases are written but not yet run. No runtime claims until Docker execution.
+Six dependency-free validation tests passed; all nine new live test cases passed as part of the cumulative Windows Docker run (**113 passed in 3.43s**). Both development containers became healthy and PostgreSQL connectivity passed. See docs/m6_inventory_catalog.md.
