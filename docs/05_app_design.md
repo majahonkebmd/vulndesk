@@ -1,12 +1,12 @@
-# Application design (M5–M7)
+# Application design (M5–M8)
 
-The Flask factory in `app/__init__.py` registers the authentication, administration, inventory, catalog and workflow blueprints. The browser submits forms, routes validate inputs, repositories issue parameterized PostgreSQL commands, and templates present results. The owner-only seed/migration tools remain independent of HTTP requests.
+The Flask factory in `app/__init__.py` registers the authentication, administration, inventory, catalog, workflow and dashboard blueprints. The browser submits forms, routes validate inputs, repositories issue parameterized PostgreSQL commands, and templates present results. The owner-only seed/migration tools remain independent of HTTP requests.
 
 ```mermaid
 flowchart LR
     B[Browser] --> F[Flask route + CSRF]
     F --> S[Session digest / actor]
-    S --> R[Account, inventory and catalog repositories]
+    S --> R[Account, inventory, catalog, workflow and reporting repositories]
     R --> DB[(PostgreSQL as vulndesk_web)]
     DB --> P[Role and team row policies]
     DB --> A[Restricted auth/admin routines]
@@ -23,4 +23,6 @@ flowchart LR
 
 **Catalog:** `/catalog/` is read-only to approved accounts. Literal search and fixed filters are bound parameters; correlated EXISTS predicates ensure one row per CVE/asset. Details join severity, KEV and latest dated EPSS and separately retrieve ranges and CWEs. Both lists use bounded deterministic pagination.
 
-**Workflow:** The Findings page refreshes supported product/version matches, ranks potential exposures and preserves historical findings. Ticket pages create, claim, assign, transition, close and comment through narrowly scoped database routines. A transaction-wide advisory lock shared with M5 admin eligibility changes and before-statement inventory triggers serializes mutations. Status/assignee changes and their audit events commit or roll back together. Views inherit RLS; viewers read but cannot mutate. Dashboard/responsive usability work remains M8. See [M7 implementation](m7_remediation_workflow.md). See [M5 implementation and validation](m5_auth_isolation.md) and [M6 implementation](m6_inventory_catalog.md).
+**Workflow:** The Findings page refreshes supported product/version matches, ranks potential exposures and preserves historical findings. Ticket pages create, claim, assign, transition, close and comment through narrowly scoped database routines. A transaction-wide advisory lock shared with M5 admin eligibility changes and before-statement inventory triggers serializes mutations. Status/assignee changes and their audit events commit or roll back together. Views inherit RLS; viewers read but cannot mutate. The M8 dashboard is read-only and shares navigation with these pages. See [M7 implementation](m7_remediation_workflow.md). See [M5 implementation and validation](m5_auth_isolation.md) and [M6 implementation](m6_inventory_catalog.md).
+
+**Dashboard:** Approved actors land on `/dashboard/`. Team filters are parsed and checked against authorized teams, not used as identity. The restricted web role executes one parameterized report statement with existing RLS, grouping only current finding rows; independently aggregated non-closed tickets use the internal UTC due-date boundary. Ranked current findings and overdue tickets are bounded to 10 each, with scoped drill-downs, zero counts and clear empty states. No new grants or migrations. See [M8 implementation](m8_dashboard_reporting.md).

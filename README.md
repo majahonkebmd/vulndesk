@@ -20,7 +20,9 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 
 **M7 — Findings and remediation workflow: verified on Windows Docker.** All 129 tests passed in 4.96s; migration 010 applied, checksums matched, healthy services and PostgreSQL connectivity passed. Stored-record matching, deterministic risk order, transaction-safe ticket creation/claims/transitions, assignment and append-only audit history. See [M7 implementation](docs/m7_remediation_workflow.md).
 
-**Next: M8 — Dashboard and reporting (after M7 merge).**
+**M8 — Dashboard and reporting: implemented and verified on isolated Linux PostgreSQL 16.2.** All 134 tests passed in 13.78s (five new live tests); desktop and phone-width browser smoke checks passed. Role-scoped summary metrics, severity totals, ranked findings, internal SLA and linked ticket drill-downs. Existing migrations unchanged. Windows Docker acceptance remains to be repeated. See [M8 implementation](docs/m8_dashboard_reporting.md) and [validation evidence](tests/results/m8_validation.md).
+
+**Next: M9 — Benchmarking and optimization (after M8 acceptance).**
 
 ### Design documentation
 
@@ -39,6 +41,7 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 - [M5 authentication and isolation](docs/m5_auth_isolation.md)
 - [M6 inventory and vulnerability catalog](docs/m6_inventory_catalog.md)
 - [M7 matching and remediation workflow](docs/m7_remediation_workflow.md)
+- [M8 dashboard and reporting](docs/m8_dashboard_reporting.md)
 - [Application design](docs/05_app_design.md)
 - [Data snapshot instructions](data/README.md)
 
@@ -52,6 +55,7 @@ python scripts/validate_m4.py
 python scripts/validate_m5.py
 python scripts/validate_m6.py
 python scripts/validate_m7.py
+python scripts/validate_m8.py
 ```
 
 These checks are design-time checks, not database integration tests.

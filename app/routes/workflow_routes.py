@@ -111,7 +111,9 @@ def tickets():
             "team_id":v.integer(request.args.get("team_id",""),"team",optional=True),
             "status":v.choice(request.args.get("status",""),"status",w.TICKET_STATUSES,optional=True),
             "priority":v.integer(request.args.get("priority",""),"priority",maximum=4,optional=True),
-            "mine":v.choice(request.args.get("mine",""),"assignment filter",("yes",""),optional=True)}
+            "mine":v.choice(request.args.get("mine",""),"assignment filter",("yes",""),optional=True),
+            "active":v.choice(request.args.get("active",""),"active filter",("yes",""),optional=True),
+            "overdue":v.choice(request.args.get("overdue",""),"overdue filter",("yes",""),optional=True)}
         page=v.page_number(request.args)
     except ValueError as exc:
         return invalid(exc)

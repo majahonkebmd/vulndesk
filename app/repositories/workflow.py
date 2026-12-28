@@ -46,6 +46,10 @@ def tickets(conn,filters,page,actor_id):
     for key,predicate in (("team_id","r.team_id=%s"),("status","t.status=%s"),("priority","t.priority=%s")):
         if filters[key] is not None and filters[key]!="":
             clauses.append(predicate);params.append(filters[key])
+    if filters.get("active")=="yes" or filters.get("overdue")=="yes":
+        clauses.append("t.status<>'closed'")
+    if filters.get("overdue")=="yes":
+        clauses.append("t.due_date < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date")
     if filters["mine"]=="yes":
         clauses.append("t.assignee_id=%s");params.append(actor_id)
     if filters["q"]:

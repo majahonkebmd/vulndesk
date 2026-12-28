@@ -70,3 +70,7 @@ Six dependency-free validation tests passed; all nine new live test cases passed
 | Flask HTTP, CSRF, viewer access and escaped event notes | NFR-01/02, AUDIT-02/04 |
 
 Three dependency-free validation tests passed. All 13 new live cases passed as part of the cumulative Windows Docker run (**129 passed in 4.96s**). Migration 010, checksum check, healthy development services and PostgreSQL 16.16 connectivity passed. M6 baseline was 113 passed in 3.43s. See docs/m7_remediation_workflow.md; manual browser demonstration and performance benchmarks are not claimed.
+
+## M8 implemented test evidence
+
+Five new live cases in `test_dashboard.py` and `test_end_to_end.py` passed (FR-13 DASH-01/02/03, UI-02/03, NFR-01). Cumulative suite: **134 passed in 13.78s** on isolated PostgreSQL 16.2 with the real web database role. Chromium smoke checks: desktop 1280px, mobile 390px and 360px, key workflow pages and overdue drilldown. See [actual results](results/m8_validation.md) for case mapping and limitations. The existing FR-01–FR-14 regression evidence remains valid; Windows Docker acceptance, M9 performance tests and M10 submission remain pending.
