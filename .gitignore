@@ -33,3 +33,6 @@ Thumbs.db
 
 # Local benchmark executions (curated verification lives in benchmarks/results/)
 benchmarks/local-results/
+
+# M10 local-only evidence and final archives (contain local public bundle)
+submission/

@@ -95,3 +95,7 @@ Detailed business rules and M2 decisions are in [decisions.md](decisions.md); da
 | e-Learning submission by Jan 3, 2027 | Verify submission requirements and upload | Pending |
 
 Instructor confirmation still needed: combined or separate PDFs and e-Learning upload size. Aim for a video within 10 minutes as stated on guide slide 4. The project schedule prioritizes mandatory database features over optional visual enhancements.
+
+## 7. M10 implementation-status update
+
+The above matrix describes the M1 baseline. At M10, FR-01–FR-14 are implemented and traced to the executed PostgreSQL suite; see tests/test_cases.md, tests/results/m10_validation.md, and the combined report PDF. M9 public benchmarking and 137-test Windows Docker acceptance passed and PR #11 merged; M10 local 141-test regression, independent concurrent claim test and fresh fixture PostgreSQL restart passed. The responsive desktop/mobile evidence is from M8. The official combined analysis/design and final report PDF is generated with disclosed limitations. Fresh Windows named-volume acceptance, actual private public-data ZIP construction, video recording and e-Learning upload remain pending owner actions. Course formatting/upload constraints remain to be confirmed rather than assumed.

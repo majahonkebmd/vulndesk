@@ -22,7 +22,19 @@ VulnDesk is a database-driven vulnerability management and remediation tracking 
 
 **M8 — Dashboard and reporting: implemented and verified on isolated Linux PostgreSQL 16.2.** All 134 tests passed in 13.78s (five new live tests); desktop and phone-width browser smoke checks passed. Role-scoped summary metrics, severity totals, ranked findings, internal SLA and linked ticket drill-downs. Existing migrations unchanged. Windows Docker acceptance also passed: 134 tests in 6.22s; migration checksums matched, both development services healthy, PostgreSQL 16.16 SELECT 1 passed. M8 merged in PR #10. See [M8 implementation](docs/m8_dashboard_reporting.md) and [validation evidence](tests/results/m8_validation.md).
 
-**M9 — Benchmarking and optimization: implemented and locally validated.** All 137 tests passed in 10.90s on isolated Linux PostgreSQL 16.2. Two formal synthetic benchmark experiments preserve exact query results and integrity indexes. The final product-first covering index reduced matching median latency by 32.77%; other query medians did not improve. Indexed HTTP p95: catalog 569.43 ms, dashboard 971.47 ms (possible contention during the dashboard HTTP timing). Rejected EPSS candidate and all raw evidence retained. Windows Docker migration/test validation and the public catalog benchmark remain pending. See [evaluation](docs/m9_performance_evaluation.md), [results](tests/results/m9_validation.md) and [benchmark instructions](benchmarks/README.md).
+**M9 — Benchmarking and optimization: implemented and locally validated.** All 137 tests passed in 10.90s on isolated Linux PostgreSQL 16.2. Two formal synthetic benchmark experiments preserve exact query results and integrity indexes. The final product-first covering index reduced matching median latency by 32.77%; other query medians did not improve. Indexed HTTP p95: catalog 569.43 ms, dashboard 971.47 ms (possible contention during the dashboard HTTP timing). Rejected EPSS candidate and all raw evidence retained. Windows Docker acceptance **137 passed in 6.16s**; migration 011 and health/checksum checks passed. Public matching 1.338→1.181 ms (11.737% reduction), HTTP p95 873.487/460.248 ms. PR #11 merged. See [evaluation](docs/m9_performance_evaluation.md), [results](tests/results/m9_validation.md) and [benchmark instructions](benchmarks/README.md).
+
+**M10 — Final validation and submission: implemented and locally validated.** 141 tests passed on fresh isolated PostgreSQL 16.2 (14.61s); separate concurrency demo passed; fixture seed and probe persisted through a real server stop/start and exact replay. Final report PDF, editable source, actual screenshot/ER and benchmark figures, demo runbook, fresh Compose acceptance procedure and verified local packaging tool are included. Windows M10 fresh-project/volume acceptance, actual public file package, demo recording and e-Learning submission remain owner actions.
+
+### Submission essentials
+
+- [Final report PDF](docs/report/VulnDesk_Final_Report.pdf) and [editable report source](docs/report/final_report.md)
+- [M10 validation record](tests/results/m10_validation.md)
+- [Fresh-install and restart acceptance](docs/07_deployment.md#m10--isolated-fresh-installation-and-restart-acceptance-windows)
+- [9-minute 30-second demonstration script](demo/demo_script.md)
+- [Course submission checklist](docs/submission_checklist.md)
+
+The submission requires program and verified processed data files, related resources, test cases/results, README, analysis/design/final report PDF, and video ≤10 minutes (course deadline Jan 3, 2027). The public bundle/manifest, public raw benchmark output, fresh Windows persistence result and video must be taken from the developer's local machine. No credentials are included. Build the local ZIP from clean committed source using `scripts/package_submission.py` as described in the deployment guide. Ordinary application use remains unchanged.
 
 ### Design documentation
 
@@ -58,6 +70,7 @@ python scripts/validate_m6.py
 python scripts/validate_m7.py
 python scripts/validate_m8.py
 python scripts/validate_m9.py
+python scripts/validate_m10.py
 ```
 
 These checks are design-time checks, not database integration tests.
@@ -145,7 +158,7 @@ This preserves the named development database volume. Do not run `docker compose
 | `tests/` | Unit and integration tests |
 | `docs/` | Database design, implementation and deployment evidence |
 
-See [M0 environment evidence](docs/m0_environment.md) for validation results and known limitations.
+See [M0 environment evidence](docs/m0_environment.md) and [M10 final validation](tests/results/m10_validation.md) for environment-specific results and limitations.
 
 ### Development security
 

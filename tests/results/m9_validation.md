@@ -18,3 +18,5 @@
 ## Windows acceptance pending
 
 Follow [M9 deployment](../../docs/07_deployment.md) and [benchmark instructions](../../benchmarks/README.md). Verify Docker tests, apply only the appended migration to the existing development database, check checksums and healthy services. Run the public catalog mode with the existing M4 bundle/manifest and no concurrent tests. Its actual results must be recorded separately. No real-public-catalog timing or Windows M9 execution is asserted yet.
+
+**Windows acceptance update (28 December 2026):** PR #11 merged following developer-supplied evidence of 137 passed in 6.16s, migration 011 applied, checksums matched and healthy services. Public-catalog run passed equal results and data/integrity checks; exact six-case summary preserved in benchmarks/results/public-windows-summary.csv. Indexed matching median improved 11.737%; HTTP p95 873.487/460.248 ms. Full public raw evidence remains on the developer's local machine and is required for M10 packaging.

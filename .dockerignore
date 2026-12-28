@@ -19,3 +19,4 @@ pgdata
 benchmarks/local-results/
 benchmarks/results/
 .local-db/
+submission/
