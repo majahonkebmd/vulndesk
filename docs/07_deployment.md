@@ -95,3 +95,45 @@ docker compose exec app python -m scripts.check_env
 ```
 
 For benchmarks, use **only** the disposable `benchmark-db` service and the independent benchmark network. No development/test volume is removed. See the [benchmark protocol](../benchmarks/README.md) for synthetic and verified public-catalog commands and the [evaluation](m9_performance_evaluation.md) for measured results. Do not delete the development volume or rerun data ingestion merely to install an index.
+
+## M10 — Isolated fresh installation and restart acceptance (Windows)
+
+Use the M10 branch after it is pushed. Ensure the verified M4 bundle and manifest are still in `data/processed/`. Run from the repo root. A unique Compose project and port creates **a fresh independent named database volume** while preserving the existing VulnDesk development DB. Do not use `down -v` or delete the real database. If `vulndesk-m10-acceptance` has been used before, choose a fresh unique project name consistently; inspect existing containers/volumes first.
+
+```powershell
+python scripts/setup_env.py
+$env:APP_PORT = "8001"
+$p = "vulndesk-m10-acceptance"
+docker compose -p $p --profile migrate run --rm --build migrate
+docker compose -p $p up --build -d --wait
+docker compose -p $p --profile seed run --rm seed --demo
+docker compose -p $p --profile seed run --rm seed
+docker compose -p $p --profile migrate run --rm migrate python -m scripts.migrate --check
+docker compose -p $p exec app python -m scripts.check_env
+docker compose -p $p --profile test run --rm --build test
+docker compose -p $p --profile test run --rm test python -m tests.concurrency_demo
+```
+
+Open http://127.0.0.1:8001, sign in with a fictional demo analyst and create a new asset named `m10-probe.example.test` (exact spelling, environment dev, criticality 3). Execute the workflow in [demo script](../demo/demo_script.md), leaving this probe asset present. After data-writing actions are finished, perform the read-only before/after snapshot. No real credentials or raw row contents are emitted. Login/session activity is excluded. Do not modify inventory/tickets/accounts during capture and restart.
+
+```powershell
+New-Item -ItemType Directory -Force submission
+docker compose -p $p --profile migrate run --rm -T migrate python -m scripts.deployment_evidence --probe-hostname m10-probe.example.test | Set-Content -Encoding utf8 submission/persistence-before.json
+docker compose -p $p down
+docker compose -p $p up --build -d --wait
+docker compose -p $p --profile migrate run --rm -T -v "${PWD}/submission:/evidence:ro" migrate python -m scripts.deployment_evidence --probe-hostname m10-probe.example.test --verify /evidence/persistence-before.json | Set-Content -Encoding utf8 submission/windows-persistence.json
+Get-Content submission/windows-persistence.json
+docker compose -p $p exec app python -m scripts.check_env
+```
+
+Check that the result has `"status": "PASS"`, and sign in again to see the probe and audit history. A regular `down`/ `up` must preserve the named volume. Then `docker compose -p $p down` stops only the acceptance project, preserving its data for review. `Remove-Item Env:APP_PORT` restores the default port override behavior. Do not use the acceptance project name for your normal database.
+
+### Local packaging (after final report is committed and Windows acceptance recorded)
+
+The actual public bundle and M9 raw output remain ignored by Git. Package them locally together with **the exact committed HEAD** and passing persistence JSON; package verification refuses a synthetic bundle, incomplete public benchmark output, changed result signatures, missing report, unsafe tracked paths, or a dirty tracked worktree.
+
+```powershell
+python -m scripts.package_submission --out submission/VulnDesk_Submission.zip --public-results benchmarks/local-results/20261228T135028133467Z --persistence submission/windows-persistence.json
+```
+
+The ZIP contains `vulndesk/` with source, documentation, the final report PDF, tests/fixtures/results, public processed files, public before/after CSV/JSON plans/metadata, and a SHA-256 file manifest. It does not include .env credentials, database volumes, raw downloads, caches or private Git metadata. The demo video is a separate required submission (≤10 minutes). Check the actual e-Learning upload limit and required naming, save a copy and submit only when satisfied. No automated upload or release tag is performed.

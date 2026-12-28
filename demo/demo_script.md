@@ -1,0 +1,26 @@
+# VulnDesk — 9-minute 30-second demonstration runbook
+
+Record **your actual local system**, not mock screens. Target 9:30; maximum 10 minutes. Keep passwords, .env, browser password dialogs, personal files and unrelated shell output off screen. Login accounts below are fictional, with the local password you chose during the seed prompt; do not disclose it. Rehearse once and verify the recording duration before submitting. Use a fresh acceptance project or a spare fictional team. Do not delete any existing data or attempt real network scans.
+
+| Time | Screen / action | Suggested narration |
+| --- | --- | --- |
+| 0:00–0:40 | Title, README, architecture and data sources | "VulnDesk connects public CVE records to a fictional inventory and tracks remediation. PostgreSQL stores the data, Flask serves the browser interface, and Docker isolates services. This is stored-record matching, not an exploit or host scanner." |
+| 0:40–1:35 | Final report ER appendix; schema mapping and normalization | "There are eight catalog and seven operational relations with 20 foreign-key roles. Associations represent CVE-CWE links, affected products and installed versions. The logical model satisfies BCNF under declared global dependencies; generated version normalization and conditional score/SLA derivations are documented exceptions." |
+| 1:35–2:35 | Register a new username; pending notice; admin approves as analyst in Blue; sign in | "Accounts start pending. Only the admin assigns a team or role. Invalid/duplicate form input is rejected and passwords are hashed. Each database request derives server-verified identity and uses RLS." |
+| 2:35–3:45 | Blue inventory; create/edit a disposable asset; add a product/version; search catalog; attempt duplicate; remove disposable software/asset before creating a ticket | "This demonstrates INSERT, SELECT, UPDATE and DELETE. PostgreSQL checks keys and constraints. Catalog records are read-only; unsupported version strings are retained but not matched." |
+| 3:45–4:55 | Open seeded matching asset; refresh findings; show rank, CVE details, then refresh again | "The join links product IDs and checks numeric version intervals. Multiple criteria collapse into one asset-CVE pair. Rank is KEV, CVSS, latest EPSS, asset criticality and ID. Repeated refresh preserves history." |
+| 4:55–6:30 | Pick seeded finding corresponding to reference CVE. Create ticket, claim, start; edit installed version to known nonmatching version from seed summary; refresh; resolve and close with review note; inspect audit | "One nonclosed ticket per finding is enforced by a partial unique index. The workflow locks, validates actor and state, changes ticket/finding and writes audit in one transaction. A supported nonmatch plus review is required for a fixed closure. The audit persists." |
+| 6:30–7:15 | Blue viewer read-only, green account sees only Green; admin selects teams | "The same application forms and direct URL rules are enforced by server authorization and PostgreSQL row policies. Viewers cannot mutate, and teams cannot see each other's operational records." |
+| 7:15–8:00 | Show executed concurrency demo output | "Two independently authenticated analysts race to claim one ticket; one wins, one receives a conflict, and one claim event is recorded. The forced error test demonstrates rollback." |
+| 8:00–9:00 | Dashboard and benchmark report: public Q2 1.338→1.181 ms, 11.737%; HTTP p95 873.487/460.248 ms | "The dashboard aggregates one finding per asset-CVE. The product-first index improves matching; other medians rose, and the EPSS candidate was rejected. All query results matched. The separate synthetic range-heavy workload showed a 32.77% reduction." |
+| 9:00–9:30 | Health output, tests, persistence verification and final summary | "The tests cover login, constraints, isolation, rollback, workflow and reporting. A named volume and checksum-tracked migrations allow repeatable deployment. The code, verified data and report are submitted together." |
+
+## Before recording
+
+- Follow [fresh-install acceptance](../docs/07_deployment.md) and record the seed output. It identifies the reference product/CVE and supported matching/nonmatching versions. Use that exact pair for ticket closure; other matches may remain.
+- Start at http://127.0.0.1:8001 for the isolated acceptance project; use your own actual configured port.
+- Seed accounts: demo_admin, demo_pending, demo_blue_analyst, demo_blue_viewer, demo_green_analyst, demo_green_viewer. Use an unreused local password. Registration needs a new unique username.
+- Storyboard: two browser sessions or private windows for each actor; avoid showing the typed password. Record only completed commands.
+- Concurrency command: `docker compose --profile test run --rm test python -m tests.concurrency_demo` (use the corresponding Compose project flag if desired).
+- For a screen recording, use your native recorder/OBS and capture the browser plus terminal. Verify playback, readable text, audio and exact duration. If using subtitles, label actual evidence rather than invented numbers.
+- Update final report with the actual M10 Windows test/persistence result after acceptance; submit the video separately with the ZIP unless instructor requests otherwise.

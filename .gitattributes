@@ -1,0 +1,5 @@
+# Preserve binary report/figure/archive bytes across platforms.
+*.pdf binary
+*.png binary
+*.gz binary
+*.zip binary

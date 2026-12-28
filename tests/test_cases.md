@@ -78,3 +78,16 @@ Five new live cases in `test_dashboard.py` and `test_end_to_end.py` passed (FR-1
 ## M9 implemented test evidence
 
 PERF-01 and PERF-02: two formal synthetic experiments with identical before/after catalog/operation fingerprints and exact SQL result signatures, all integrity indexes retained, 20 repeats and 3 warm-ups per case/condition, eight analyzed plans per run. The selected matching index reduced median latency by 32.77%, with an index-only scan; the rejected extra EPSS candidate did not demonstrate a reliable benefit. PERF-03: actual HTTP p95 of 569.43 ms catalog and 971.47 ms dashboard on the final synthetic run, with possible concurrent test contention during the final dashboard HTTP case. All 137 tests passed on isolated PostgreSQL 16.2. See [M9 evidence](results/m9_validation.md). Public-catalog/Windows verification remains pending.
+
+## M10 submission verification
+
+| Case | Expected | Actual |
+| --- | --- | --- |
+| DEPLOY-01 | All ten migrations applied to fresh isolated DB, seed and full app tests | Local PostgreSQL 16.2 fixture PASS; Windows fresh Compose project pending |
+| DEPLOY-02 | Probe and committed data unchanged through restart | Linux PostgreSQL stop/start PASS (m10_local_persistence.json); Windows Docker named-volume check pending |
+| DEPLOY-03 | No destructive operation against existing development project | Capture is read-only and accepts only dedicated owner; separate Compose project documented |
+| PKG-01 | Public bundle/manifest, 240 samples, eight plans, report, repository files, persistence evidence; ZIP CRC/checksums | Package path and synthetic rejection tests PASS; actual public ZIP pending on Windows |
+| CONC-01 | Two sessions, one success and one conflict/claim event | Standalone concurrency demo PASS |
+| Regression | All 141 tests | PASS in 14.61s (Linux PostgreSQL 16.2), Windows M10 pending |
+
+See [M10 validation record](results/m10_validation.md).

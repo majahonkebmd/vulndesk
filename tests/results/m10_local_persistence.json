@@ -1,0 +1,158 @@
+{
+  "status": "PASS",
+  "scope": "synthetic test fixture / actual Linux PostgreSQL server restart; not Docker",
+  "before": {
+    "database": "vulndesk_test",
+    "server_version_num": 160002,
+    "seed_kind": "synthetic",
+    "bundle_sha256": "8b81f69ac2d9ab9243fa1013374b5f8bf54b4970d1fb87c4da45d8370e66f0e9",
+    "demo_loaded": true,
+    "probe_hostname": "m10-probe.example.test",
+    "probe_identity": [
+      7,
+      1
+    ],
+    "tables": {
+      "vendor": {
+        "count": 1,
+        "ordered_digest": "64071c9d4ab2a4fe576ab2ca156f4fb9"
+      },
+      "product": {
+        "count": 2,
+        "ordered_digest": "5eaa6c6a140e89e16a2a5c594e4ebd51"
+      },
+      "vulnerability": {
+        "count": 3,
+        "ordered_digest": "f9cd6f8baf6a20436f49eb8c1fa199b1"
+      },
+      "cwe": {
+        "count": 1,
+        "ordered_digest": "cc5f576e4cb4f6900359e5ff0f25f7ae"
+      },
+      "vulnerability_cwe": {
+        "count": 2,
+        "ordered_digest": "afd876a69fc5ce8d5478fccbe98c2a5c"
+      },
+      "kev_entry": {
+        "count": 2,
+        "ordered_digest": "e9088d41e2510c026749f5db3e439418"
+      },
+      "vuln_affected_product": {
+        "count": 3,
+        "ordered_digest": "989b97675bedd400e36d8bbc9ae49911"
+      },
+      "epss_score": {
+        "count": 2,
+        "ordered_digest": "2755d7f9e887c3eabf3d6a52840e94d8"
+      },
+      "team": {
+        "count": 2,
+        "ordered_digest": "0eae5115ba4f211d5ddaaa9726896bb5"
+      },
+      "asset": {
+        "count": 7,
+        "ordered_digest": "470efc3b6e0a39fb3f80c346e1a6906c"
+      },
+      "asset_software": {
+        "count": 6,
+        "ordered_digest": "d1225534cb3da726322cd1a446830822"
+      },
+      "finding": {
+        "count": 0,
+        "ordered_digest": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "ticket": {
+        "count": 0,
+        "ordered_digest": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "ticket_event": {
+        "count": 0,
+        "ordered_digest": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "app_user_public_state": {
+        "count": 6,
+        "ordered_digest": "1c8938ed9d8acc0c1f1839735cbfcf58"
+      }
+    },
+    "migration_count": 10,
+    "state_sha256": "be23983dfa31a78014479539f17b0a506bb633cecb05b30ab7f8dc6cfe726f6d"
+  },
+  "after": {
+    "database": "vulndesk_test",
+    "server_version_num": 160002,
+    "seed_kind": "synthetic",
+    "bundle_sha256": "8b81f69ac2d9ab9243fa1013374b5f8bf54b4970d1fb87c4da45d8370e66f0e9",
+    "demo_loaded": true,
+    "probe_hostname": "m10-probe.example.test",
+    "probe_identity": [
+      7,
+      1
+    ],
+    "tables": {
+      "vendor": {
+        "count": 1,
+        "ordered_digest": "64071c9d4ab2a4fe576ab2ca156f4fb9"
+      },
+      "product": {
+        "count": 2,
+        "ordered_digest": "5eaa6c6a140e89e16a2a5c594e4ebd51"
+      },
+      "vulnerability": {
+        "count": 3,
+        "ordered_digest": "f9cd6f8baf6a20436f49eb8c1fa199b1"
+      },
+      "cwe": {
+        "count": 1,
+        "ordered_digest": "cc5f576e4cb4f6900359e5ff0f25f7ae"
+      },
+      "vulnerability_cwe": {
+        "count": 2,
+        "ordered_digest": "afd876a69fc5ce8d5478fccbe98c2a5c"
+      },
+      "kev_entry": {
+        "count": 2,
+        "ordered_digest": "e9088d41e2510c026749f5db3e439418"
+      },
+      "vuln_affected_product": {
+        "count": 3,
+        "ordered_digest": "989b97675bedd400e36d8bbc9ae49911"
+      },
+      "epss_score": {
+        "count": 2,
+        "ordered_digest": "2755d7f9e887c3eabf3d6a52840e94d8"
+      },
+      "team": {
+        "count": 2,
+        "ordered_digest": "0eae5115ba4f211d5ddaaa9726896bb5"
+      },
+      "asset": {
+        "count": 7,
+        "ordered_digest": "470efc3b6e0a39fb3f80c346e1a6906c"
+      },
+      "asset_software": {
+        "count": 6,
+        "ordered_digest": "d1225534cb3da726322cd1a446830822"
+      },
+      "finding": {
+        "count": 0,
+        "ordered_digest": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "ticket": {
+        "count": 0,
+        "ordered_digest": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "ticket_event": {
+        "count": 0,
+        "ordered_digest": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "app_user_public_state": {
+        "count": 6,
+        "ordered_digest": "1c8938ed9d8acc0c1f1839735cbfcf58"
+      }
+    },
+    "migration_count": 10,
+    "state_sha256": "be23983dfa31a78014479539f17b0a506bb633cecb05b30ab7f8dc6cfe726f6d"
+  },
+  "exact_replay": "already_imported",
+  "demo_replay": "already_loaded"
+}
