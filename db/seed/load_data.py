@@ -96,7 +96,7 @@ def load_snapshot(conn,snapshot,manifest,*,demo_hashes=None):
     digest=sha256(json_bytes(manifest))
     with conn.transaction():
         name,version=conn.execute("SELECT current_database(),current_setting('server_version_num')::int").fetchone()
-        if name not in {"vulndesk_dev","vulndesk_test"} or not 160000<=version<170000:
+        if name not in {"vulndesk_dev","vulndesk_test","vulndesk_benchmark"} or not 160000<=version<170000:
             raise DataError("Use only the dedicated PostgreSQL 16 VulnDesk database.")
         if snapshot["kind"]=="synthetic" and name!="vulndesk_test":
             raise DataError("Synthetic catalog fixtures are permitted only in vulndesk_test.")

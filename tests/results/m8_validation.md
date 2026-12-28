@@ -33,3 +33,7 @@ Headless Chromium navigated the actual application as a fictional analyst, using
 ## Remaining acceptance
 
 Run the existing Windows Docker test profile with the latest M8 branch, check migrations and health, and manually exercise the final demonstration using the real local loaded data. M9 measures performance; M10 performs clean deployment and final video/report packaging.
+
+## Windows acceptance and merge (user-provided terminal evidence)
+
+On 2026-12-28 the user ran the offline validator successfully, then the Windows Docker test profile reported **134 passed in 6.22s**. The migration check reported all migrations applied and checksums match; the development application/database containers were healthy and the environment check reported PostgreSQL 16.16 with SELECT 1: PASS. PR #10 was verified merged (commit 87a8959e4767b8781f130b2d1c20bd98f6252051). The user did not separately provide a manual real-catalog browser walkthrough.

@@ -107,10 +107,52 @@ services:
     networks: [test_net]
     command: ["python", "-m", "pytest", "-q"]
 
+
+  benchmark-db:
+    image: postgres:16
+    profiles: ["benchmark"]
+    environment:
+      POSTGRES_DB: vulndesk_benchmark
+      POSTGRES_USER: vulndesk_benchmark
+      POSTGRES_PASSWORD: ${VULNDESK_TEST_DB_PASSWORD:?Run python scripts/setup_env.py}
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks: [benchmark_net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  benchmark:
+    build: .
+    profiles: ["benchmark"]
+    environment:
+      DB_HOST: benchmark-db
+      DB_PORT: "5432"
+      DB_NAME: vulndesk_benchmark
+      DB_USER: vulndesk_benchmark
+      DB_PASSWORD: ${VULNDESK_TEST_DB_PASSWORD:?Run python scripts/setup_env.py}
+      VULNDESK_WEB_DB_PASSWORD: ${VULNDESK_TEST_WEB_DB_PASSWORD:?Run python scripts/setup_env.py}
+      VULNDESK_BENCHMARK: "1"
+    depends_on:
+      benchmark-db:
+        condition: service_healthy
+    networks: [benchmark_net]
+    volumes:
+      - ./benchmarks/local-results:/benchmark-output
+      - ./data/processed:/seed-data:ro
+    entrypoint: ["python", "-m", "benchmarks.run_benchmarks"]
+    command: ["--out", "/benchmark-output"]
+
 volumes:
   dev_db_data:
 
 networks:
   dev_net:
   test_net:
+    internal: true
+
+  benchmark_net:
     internal: true

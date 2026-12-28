@@ -15,10 +15,10 @@ def main():
     print("PASS: Python source compiles",flush=True)
     sequence=next(ast.literal_eval(n.value) for n in ast.parse((ROOT/"scripts/migrate.py").read_text()).body
         if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=="MIGRATIONS" for t in n.targets))
-    assert sequence==("001_initial_schema.sql","002_users_and_roles.sql","003_vulnerability_data.sql",
+    assert sequence[:9]==("001_initial_schema.sql","002_users_and_roles.sql","003_vulnerability_data.sql",
         "004_findings_and_assets.sql","005_indexes_and_constraints.sql","007_read_views.sql",
         "008_seed_metadata.sql","009_auth_isolation.sql","010_remediation_workflow.sql")
-    sql=(ROOT/"db/schema"/sequence[-1]).read_text()
+    sql=(ROOT/"db/schema"/sequence[8]).read_text()
     assert "CREATE TABLE " not in sql and "DROP " not in sql
     assert "REVOKE ALL ON ALL FUNCTIONS IN SCHEMA vulndesk_workflow FROM PUBLIC" in sql
     grant=sql.split("GRANT EXECUTE ON FUNCTION",1)[1].split("TO vulndesk_web",1)[0]

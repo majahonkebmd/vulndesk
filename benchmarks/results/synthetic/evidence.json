@@ -1,0 +1,516 @@
+{
+  "status": "passed",
+  "date_utc": "20261228T133808926415Z",
+  "recipe": {
+    "kind": "synthetic",
+    "recipe_sha256": "9bc4a86dd98b600f646cab4ef45c4f9ac89b9d4324d11127d70cf519ae05d0d8",
+    "teams": 6,
+    "assets_per_team": 10,
+    "software_per_asset": 2,
+    "supported_products": 2000
+  },
+  "data_fingerprint": {
+    "vendor": {
+      "rows": 100,
+      "ordered_row_md5": "e1ebe5721f778f87e6e4e87ee9fefc01"
+    },
+    "product": {
+      "rows": 2000,
+      "ordered_row_md5": "d870c2de107ed5d35c838f03cf814bfe"
+    },
+    "vulnerability": {
+      "rows": 2000,
+      "ordered_row_md5": "9fdcdfb3e9ae7530c484e64074afab3a"
+    },
+    "cwe": {
+      "rows": 40,
+      "ordered_row_md5": "2610054d4ba647c6bb325816475720de"
+    },
+    "vulnerability_cwe": {
+      "rows": 2000,
+      "ordered_row_md5": "47c2021180bfcf49fce124a0eb4cb0f5"
+    },
+    "kev_entry": {
+      "rows": 40,
+      "ordered_row_md5": "be87ae895658056142de1625f6a86017"
+    },
+    "vuln_affected_product": {
+      "rows": 120000,
+      "ordered_row_md5": "1d61c982005b5c1f767775ff0ab9c8d4"
+    },
+    "epss_score": {
+      "rows": 6000,
+      "ordered_row_md5": "3917af6718c8bce316c1221f4b65d2ca"
+    },
+    "team": {
+      "rows": 6,
+      "ordered_row_md5": "97bd9802e0a5874c8013a65b39d3ca31"
+    },
+    "asset": {
+      "rows": 60,
+      "ordered_row_md5": "d3945f7c000c653128f9ff7c0785c24f"
+    },
+    "asset_software": {
+      "rows": 120,
+      "ordered_row_md5": "6052f03cc70cca78bbc399354c3cd7f7"
+    },
+    "finding": {
+      "rows": 6840,
+      "ordered_row_md5": "1daa18ac599124e05323c72b8e1c2dcc"
+    },
+    "ticket": {
+      "rows": 1368,
+      "ordered_row_md5": "9672dd101df06f9aefac5ae6227f6945"
+    },
+    "ticket_event": {
+      "rows": 1368,
+      "ordered_row_md5": "f5f62489f1d6db04d18d8942549b5a66"
+    }
+  },
+  "data_sha256": "4b88afd54570797be6ed9d9b6924e2fd35d9877cd5189d7ecd235f899441f0b3",
+  "inputs": {
+    "team_id": 1,
+    "search_text": "CVE-2026-990000001",
+    "repeats": 20,
+    "warmups": 3
+  },
+  "source_sha256": {
+    "runner": "d00c09dbdc4427a9ae83c756034ddacb2ec90242e32b2e152c9a276323bdf80b",
+    "queries": "d5658085e879d7b3cdfb599138c13c91e5e268cda49d7f79d4484232b695c848",
+    "seed_synthetic": "9bc4a86dd98b600f646cab4ef45c4f9ac89b9d4324d11127d70cf519ae05d0d8",
+    "dashboard": "25b4c2e814fefaa55b174cc1f3690cc309dae928915d86bb3f2cfc4ba09937c6",
+    "index_migration": "4b2cc586e124412aae64a0cf12e4f76bf3f07a39fd97dfd2a05399a101694a33"
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "processor": "x86_64",
+    "cpu_count": 9,
+    "postgresql": {
+      "effective_cache_size": "524288",
+      "jit": "on",
+      "max_parallel_workers_per_gather": "2",
+      "random_page_cost": "4",
+      "server_version": "16.2",
+      "shared_buffers": "16384",
+      "work_mem": "4096"
+    }
+  },
+  "query_signatures": {
+    "Q1_catalog": {
+      "rows": 1,
+      "sha256": "b5ee4495f5bfd4a1763ff3a6e8c2edb773f79ae464cece5bfcfac697f7ce586d"
+    },
+    "Q2_match": {
+      "rows": 1140,
+      "sha256": "8f8ef658766f79aa33e6057317d8be15e5dc3093b6ae333fa9fb56ada9b7af5e"
+    },
+    "Q3_risk": {
+      "rows": 25,
+      "sha256": "93e317b0b8f90cdfebf1d2486e0af0d162249bff59b4c6c0a9280c061b91a157"
+    },
+    "Q4_dashboard": {
+      "rows": 1,
+      "sha256": "cc1e95ba2f1957be72df773970464190950eca0481f71fe2be2ff582e06817dc"
+    }
+  },
+  "baseline_indexes": {
+    "affected_range_identity": {
+      "bytes": 15613952,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX affected_range_identity ON public.vuln_affected_product USING btree (cve_id, product_id, ver_from, from_inclusive, ver_until, until_inclusive) NULLS NOT DISTINCT"
+    },
+    "app_user_email_ci": {
+      "bytes": 8192,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX app_user_email_ci ON public.app_user USING btree (lower(email)) WHERE (email IS NOT NULL)"
+    },
+    "app_user_pkey": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX app_user_pkey ON public.app_user USING btree (user_id)"
+    },
+    "app_user_username_ci": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX app_user_username_ci ON public.app_user USING btree (lower((username COLLATE \"C\")))"
+    },
+    "asset_pkey": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX asset_pkey ON public.asset USING btree (asset_id)"
+    },
+    "asset_software_pkey": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX asset_software_pkey ON public.asset_software USING btree (asset_id, product_id, version_text)"
+    },
+    "asset_team_hostname_ci": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX asset_team_hostname_ci ON public.asset USING btree (team_id, lower(hostname))"
+    },
+    "cwe_pkey": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX cwe_pkey ON public.cwe USING btree (cwe_id)"
+    },
+    "epss_score_pkey": {
+      "bytes": 344064,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX epss_score_pkey ON public.epss_score USING btree (cve_id, score_date)"
+    },
+    "finding_asset_cve": {
+      "bytes": 294912,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX finding_asset_cve ON public.finding USING btree (asset_id, cve_id)"
+    },
+    "finding_pkey": {
+      "bytes": 172032,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX finding_pkey ON public.finding USING btree (finding_id)"
+    },
+    "kev_entry_pkey": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX kev_entry_pkey ON public.kev_entry USING btree (cve_id)"
+    },
+    "one_active_ticket_per_finding": {
+      "bytes": 49152,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX one_active_ticket_per_finding ON public.ticket USING btree (finding_id) WHERE (status <> 'closed'::text)"
+    },
+    "product_pkey": {
+      "bytes": 65536,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX product_pkey ON public.product USING btree (product_id)"
+    },
+    "product_vendor_name_ci": {
+      "bytes": 122880,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX product_vendor_name_ci ON public.product USING btree (vendor_id, lower(name))"
+    },
+    "team_name_ci": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX team_name_ci ON public.team USING btree (lower(name))"
+    },
+    "team_pkey": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX team_pkey ON public.team USING btree (team_id)"
+    },
+    "ticket_event_pkey": {
+      "bytes": 49152,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX ticket_event_pkey ON public.ticket_event USING btree (event_id)"
+    },
+    "ticket_pkey": {
+      "bytes": 49152,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX ticket_pkey ON public.ticket USING btree (ticket_id)"
+    },
+    "vendor_name_ci": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX vendor_name_ci ON public.vendor USING btree (lower(name))"
+    },
+    "vendor_pkey": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX vendor_pkey ON public.vendor USING btree (vendor_id)"
+    },
+    "vuln_affected_product_pkey": {
+      "bytes": 2703360,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX vuln_affected_product_pkey ON public.vuln_affected_product USING btree (affected_id)"
+    },
+    "vulnerability_cwe_pkey": {
+      "bytes": 98304,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX vulnerability_cwe_pkey ON public.vulnerability_cwe USING btree (cve_id, cwe_id)"
+    },
+    "vulnerability_pkey": {
+      "bytes": 98304,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX vulnerability_pkey ON public.vulnerability USING btree (cve_id)"
+    }
+  },
+  "indexed_indexes": {
+    "affected_range_identity": {
+      "bytes": 15613952,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX affected_range_identity ON public.vuln_affected_product USING btree (cve_id, product_id, ver_from, from_inclusive, ver_until, until_inclusive) NULLS NOT DISTINCT"
+    },
+    "app_user_email_ci": {
+      "bytes": 8192,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX app_user_email_ci ON public.app_user USING btree (lower(email)) WHERE (email IS NOT NULL)"
+    },
+    "app_user_pkey": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX app_user_pkey ON public.app_user USING btree (user_id)"
+    },
+    "app_user_username_ci": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX app_user_username_ci ON public.app_user USING btree (lower((username COLLATE \"C\")))"
+    },
+    "asset_pkey": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX asset_pkey ON public.asset USING btree (asset_id)"
+    },
+    "asset_software_pkey": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX asset_software_pkey ON public.asset_software USING btree (asset_id, product_id, version_text)"
+    },
+    "asset_team_hostname_ci": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX asset_team_hostname_ci ON public.asset USING btree (team_id, lower(hostname))"
+    },
+    "cwe_pkey": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX cwe_pkey ON public.cwe USING btree (cwe_id)"
+    },
+    "epss_score_pkey": {
+      "bytes": 344064,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX epss_score_pkey ON public.epss_score USING btree (cve_id, score_date)"
+    },
+    "finding_asset_cve": {
+      "bytes": 294912,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX finding_asset_cve ON public.finding USING btree (asset_id, cve_id)"
+    },
+    "finding_pkey": {
+      "bytes": 172032,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX finding_pkey ON public.finding USING btree (finding_id)"
+    },
+    "kev_entry_pkey": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX kev_entry_pkey ON public.kev_entry USING btree (cve_id)"
+    },
+    "m9_affected_product_cve_idx": {
+      "bytes": 13574144,
+      "unique": false,
+      "definition": "CREATE INDEX m9_affected_product_cve_idx ON public.vuln_affected_product USING btree (product_id, cve_id) INCLUDE (ver_from, from_inclusive, ver_until, until_inclusive)"
+    },
+    "one_active_ticket_per_finding": {
+      "bytes": 49152,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX one_active_ticket_per_finding ON public.ticket USING btree (finding_id) WHERE (status <> 'closed'::text)"
+    },
+    "product_pkey": {
+      "bytes": 65536,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX product_pkey ON public.product USING btree (product_id)"
+    },
+    "product_vendor_name_ci": {
+      "bytes": 122880,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX product_vendor_name_ci ON public.product USING btree (vendor_id, lower(name))"
+    },
+    "team_name_ci": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX team_name_ci ON public.team USING btree (lower(name))"
+    },
+    "team_pkey": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX team_pkey ON public.team USING btree (team_id)"
+    },
+    "ticket_event_pkey": {
+      "bytes": 49152,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX ticket_event_pkey ON public.ticket_event USING btree (event_id)"
+    },
+    "ticket_pkey": {
+      "bytes": 49152,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX ticket_pkey ON public.ticket USING btree (ticket_id)"
+    },
+    "vendor_name_ci": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX vendor_name_ci ON public.vendor USING btree (lower(name))"
+    },
+    "vendor_pkey": {
+      "bytes": 16384,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX vendor_pkey ON public.vendor USING btree (vendor_id)"
+    },
+    "vuln_affected_product_pkey": {
+      "bytes": 2703360,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX vuln_affected_product_pkey ON public.vuln_affected_product USING btree (affected_id)"
+    },
+    "vulnerability_cwe_pkey": {
+      "bytes": 98304,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX vulnerability_cwe_pkey ON public.vulnerability_cwe USING btree (cve_id, cwe_id)"
+    },
+    "vulnerability_pkey": {
+      "bytes": 98304,
+      "unique": true,
+      "definition": "CREATE UNIQUE INDEX vulnerability_pkey ON public.vulnerability USING btree (cve_id)"
+    }
+  },
+  "plans": {
+    "baseline": {
+      "Q1_catalog": {
+        "execution_ms": 212.959,
+        "planning_ms": 0.054,
+        "shared_hit_blocks": 6027,
+        "shared_read_blocks": 0,
+        "indexes": []
+      },
+      "Q2_match": {
+        "execution_ms": 30.114,
+        "planning_ms": 0.255,
+        "shared_hit_blocks": 1850,
+        "shared_read_blocks": 0,
+        "indexes": []
+      },
+      "Q3_risk": {
+        "execution_ms": 833.313,
+        "planning_ms": 2.671,
+        "shared_hit_blocks": 28646,
+        "shared_read_blocks": 0,
+        "indexes": [
+          "finding_asset_cve",
+          "finding_pkey",
+          "one_active_ticket_per_finding",
+          "vulnerability_pkey"
+        ]
+      },
+      "Q4_dashboard": {
+        "execution_ms": 706.69,
+        "planning_ms": 4.815,
+        "shared_hit_blocks": 33439,
+        "shared_read_blocks": 0,
+        "indexes": [
+          "finding_asset_cve",
+          "finding_pkey",
+          "kev_entry_pkey",
+          "one_active_ticket_per_finding",
+          "vulnerability_pkey"
+        ]
+      }
+    },
+    "indexed": {
+      "Q1_catalog": {
+        "execution_ms": 211.798,
+        "planning_ms": 0.057,
+        "shared_hit_blocks": 14027,
+        "shared_read_blocks": 0,
+        "indexes": []
+      },
+      "Q2_match": {
+        "execution_ms": 16.075,
+        "planning_ms": 0.452,
+        "shared_hit_blocks": 80,
+        "shared_read_blocks": 0,
+        "indexes": [
+          "m9_affected_product_cve_idx"
+        ]
+      },
+      "Q3_risk": {
+        "execution_ms": 702.832,
+        "planning_ms": 2.506,
+        "shared_hit_blocks": 57890,
+        "shared_read_blocks": 0,
+        "indexes": [
+          "finding_asset_cve",
+          "finding_pkey",
+          "one_active_ticket_per_finding",
+          "vulnerability_pkey"
+        ]
+      },
+      "Q4_dashboard": {
+        "execution_ms": 831.741,
+        "planning_ms": 3.429,
+        "shared_hit_blocks": 63295,
+        "shared_read_blocks": 0,
+        "indexes": [
+          "finding_asset_cve",
+          "finding_pkey",
+          "kev_entry_pkey",
+          "one_active_ticket_per_finding",
+          "vulnerability_pkey"
+        ]
+      }
+    }
+  },
+  "migrations_unchanged": true,
+  "result_equivalence": true,
+  "comparisons": [
+    {
+      "query": "Q1_catalog",
+      "repeats": 20,
+      "baseline_median_ms": 179.748,
+      "indexed_median_ms": 203.726,
+      "baseline_p95_ms": 213.323,
+      "indexed_p95_ms": 248.72,
+      "median_improvement_pct": -13.34,
+      "speedup": 0.882
+    },
+    {
+      "query": "Q2_match",
+      "repeats": 20,
+      "baseline_median_ms": 27.159,
+      "indexed_median_ms": 18.26,
+      "baseline_p95_ms": 33.912,
+      "indexed_p95_ms": 26.37,
+      "median_improvement_pct": 32.769,
+      "speedup": 1.487
+    },
+    {
+      "query": "Q3_risk",
+      "repeats": 20,
+      "baseline_median_ms": 713.396,
+      "indexed_median_ms": 774.914,
+      "baseline_p95_ms": 932.033,
+      "indexed_p95_ms": 825.611,
+      "median_improvement_pct": -8.623,
+      "speedup": 0.921
+    },
+    {
+      "query": "Q4_dashboard",
+      "repeats": 20,
+      "baseline_median_ms": 752.034,
+      "indexed_median_ms": 760.867,
+      "baseline_p95_ms": 821.175,
+      "indexed_p95_ms": 906.443,
+      "median_improvement_pct": -1.175,
+      "speedup": 0.988
+    },
+    {
+      "query": "HTTP_catalog",
+      "repeats": 20,
+      "baseline_median_ms": 417.087,
+      "indexed_median_ms": 445.804,
+      "baseline_p95_ms": 563.264,
+      "indexed_p95_ms": 569.428,
+      "median_improvement_pct": -6.885,
+      "speedup": 0.936
+    },
+    {
+      "query": "HTTP_dashboard",
+      "repeats": 20,
+      "baseline_median_ms": 769.975,
+      "indexed_median_ms": 838.038,
+      "baseline_p95_ms": 894.666,
+      "indexed_p95_ms": 971.471,
+      "median_improvement_pct": -8.84,
+      "speedup": 0.919
+    }
+  ]
+}
