@@ -25,7 +25,7 @@ The statement returns scalar totals and JSON aggregates; the repository fills ab
 
 See [M8 test results](../tests/results/m8_validation.md). Five new live cases cover empty scope, zero counts, multi-CWE/multi-EPSS deduplication, ranking, UTC due-date boundary, closed-ticket exclusion, active noncurrent history, four roles and direct URLs, and an HTTP registration-to-audit workflow against real PostgreSQL.
 
-The cumulative 134-test suite passed on a fresh isolated PostgreSQL 16.2 instance with real password-authenticated restricted login. A Chromium browser smoke test on fictional test data checked 1280, 390 and 360 CSS-pixel viewports, key list/detail routes and overdue drilldown. It is not a claim of production performance, a full accessibility audit, or a Windows Docker run. The user should repeat validation in the existing Windows Docker environment before accepting the milestone and recording the final demo.
+The cumulative 134-test suite passed on a fresh isolated PostgreSQL 16.2 instance with real password-authenticated restricted login. A Chromium browser smoke test on fictional test data checked 1280, 390 and 360 CSS-pixel viewports, key list/detail routes and overdue drilldown. It is not a claim of production performance, a full accessibility audit, or a Windows Docker run. The user's later Windows Docker acceptance logs confirmed 134 tests in 6.22s, migration checksum match, both services healthy and PostgreSQL 16.16 connectivity. PR #10 is merged. A manual real-catalog browser walkthrough was not separately evidenced.
 
 ## Local verification (Windows Docker)
 

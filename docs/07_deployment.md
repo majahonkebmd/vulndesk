@@ -76,3 +76,22 @@ M7 runtime result on Windows: **129 passed in 4.96s**; migration 010 applied, re
 ## M8 dashboard verification
 
 M8 changes application code, read-only reporting SQL and tests; no migration is added. Verify the existing migration history, rebuild the application and rerun the full isolated Docker suite. Approved accounts now land on the dashboard; test counts, explicit admin team filters, mobile layout and ticket drill-downs. See [M8 implementation](m8_dashboard_reporting.md) for the commands and [verification evidence](../tests/results/m8_validation.md).
+
+M8 Windows acceptance: **134 passed in 6.22s**, all checksums matched, both development services healthy and PostgreSQL 16.16 connectivity passed.
+
+## M9 performance index and isolated benchmark
+
+After pulling the M9 branch, verify the isolated test profile and apply the new checksum-tracked migration to your existing development database. The index does not change relational constraints or rows; ordinary CREATE INDEX may briefly block writes, so stop the app during the migration.
+
+```powershell
+python scripts/validate_m9.py
+docker compose --profile test rm -sf test-db
+docker compose --profile test run --rm --build test
+docker compose stop app
+docker compose --profile migrate run --rm --build migrate
+docker compose --profile migrate run --rm migrate python -m scripts.migrate --check
+docker compose up --build -d --wait
+docker compose exec app python -m scripts.check_env
+```
+
+For benchmarks, use **only** the disposable `benchmark-db` service and the independent benchmark network. No development/test volume is removed. See the [benchmark protocol](../benchmarks/README.md) for synthetic and verified public-catalog commands and the [evaluation](m9_performance_evaluation.md) for measured results. Do not delete the development volume or rerun data ingestion merely to install an index.

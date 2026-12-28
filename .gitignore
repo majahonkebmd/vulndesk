@@ -30,3 +30,6 @@ data/processed/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local benchmark executions (curated verification lives in benchmarks/results/)
+benchmarks/local-results/

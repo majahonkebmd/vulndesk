@@ -15,3 +15,7 @@ pgdata
 *.backup
 *.pgdump
 *.sql.gz
+
+benchmarks/local-results/
+benchmarks/results/
+.local-db/

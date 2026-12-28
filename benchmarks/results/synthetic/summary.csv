@@ -1,0 +1,7 @@
+query,repeats,baseline_median_ms,indexed_median_ms,baseline_p95_ms,indexed_p95_ms,median_improvement_pct,speedup
+Q1_catalog,20,179.748,203.726,213.323,248.72,-13.34,0.882
+Q2_match,20,27.159,18.26,33.912,26.37,32.769,1.487
+Q3_risk,20,713.396,774.914,932.033,825.611,-8.623,0.921
+Q4_dashboard,20,752.034,760.867,821.175,906.443,-1.175,0.988
+HTTP_catalog,20,417.087,445.804,563.264,569.428,-6.885,0.936
+HTTP_dashboard,20,769.975,838.038,894.666,971.471,-8.84,0.919

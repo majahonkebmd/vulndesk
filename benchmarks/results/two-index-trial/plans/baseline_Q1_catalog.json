@@ -1,0 +1,78 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Sort",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 596.48,
+      "Total Cost": 597.41,
+      "Plan Rows": 370,
+      "Plan Width": 57,
+      "Actual Startup Time": 190.84,
+      "Actual Total Time": 190.84,
+      "Actual Rows": 1,
+      "Actual Loops": 1,
+      "Sort Key": [
+        "v.cve_id"
+      ],
+      "Sort Method": "quicksort",
+      "Sort Space Used": 25,
+      "Sort Space Type": "Memory",
+      "Shared Hit Blocks": 6027,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0,
+      "Plans": [
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Relation Name": "vulnerability",
+          "Alias": "v",
+          "Startup Cost": 0.0,
+          "Total Cost": 580.7,
+          "Plan Rows": 370,
+          "Plan Width": 57,
+          "Actual Startup Time": 0.198,
+          "Actual Total Time": 190.833,
+          "Actual Rows": 1,
+          "Actual Loops": 1,
+          "Filter": "(vulndesk_auth.can_read_catalog() AND ((strpos(lower(cve_id), 'cve-2026-990000001'::text) > 0) OR (strpos(lower(description), 'cve-2026-990000001'::text) > 0)))",
+          "Rows Removed by Filter": 1999,
+          "Shared Hit Blocks": 6027,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        }
+      ]
+    },
+    "Planning": {
+      "Shared Hit Blocks": 0,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0
+    },
+    "Planning Time": 0.255,
+    "Triggers": [],
+    "Execution Time": 190.854
+  }
+]

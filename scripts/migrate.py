@@ -19,6 +19,7 @@ MIGRATIONS = (
     "008_seed_metadata.sql",
     "009_auth_isolation.sql",
     "010_remediation_workflow.sql",
+    "011_performance_indexes.sql",
 )
 # Constant project-specific lock, shared by migration clients in the same database.
 LOCK_KEY = 0x56444D33
@@ -51,8 +52,8 @@ def _check_target(conn):
     name, version = conn.execute(
         "SELECT current_database(), current_setting('server_version_num')::int"
     ).fetchone()
-    if name not in {"vulndesk_dev", "vulndesk_test"}:
-        raise MigrationError("Use the dedicated VulnDesk development or test database.")
+    if name not in {"vulndesk_dev", "vulndesk_test", "vulndesk_benchmark"}:
+        raise MigrationError("Use the dedicated VulnDesk development, test or isolated benchmark database.")
     if not 160000 <= version < 170000:
         raise MigrationError("M3 requires PostgreSQL 16.")
 
@@ -69,7 +70,7 @@ def _history(conn):
     ).fetchall()
 
 
-def apply_migrations(conn):
+def apply_migrations(conn, *, benchmark_baseline=False):
     """Apply the pending ordered suffix in one transaction; return applied filenames.
 
     Pass a fresh idle connection. A failure rolls back the entire pending batch,
@@ -80,6 +81,10 @@ def apply_migrations(conn):
     migrations = load_migrations()
     with conn.transaction():
         _check_target(conn)
+        if benchmark_baseline:
+            if conn.execute("SELECT current_database()").fetchone()[0] != "vulndesk_benchmark":
+                raise MigrationError("Baseline migration prefix is restricted to vulndesk_benchmark.")
+            migrations = migrations[:9]  # M8 baseline; append-only M9 index suffix is withheld.
         _lock(conn)
         conn.execute("SET LOCAL search_path = pg_catalog, public")
         conn.execute("CREATE SCHEMA IF NOT EXISTS vulndesk_meta")
