@@ -72,3 +72,7 @@ M6 runtime result on Windows: **113 passed in 3.43s**; rebuilt app/database heal
 After verifying the disposable test profile, stop the app and run the explicit owner migration service to append 010. Rebuild the app and verify checksums and connectivity. Existing data, credentials and all preceding migration files are preserved. See [M7 deployment and test commands](m7_remediation_workflow.md).
 
 M7 runtime result on Windows: **129 passed in 4.96s**; migration 010 applied, restricted web login provisioned, all migration checksums matched, both development containers healthy and `SELECT 1: PASS` against PostgreSQL 16.16.
+
+## M8 dashboard verification
+
+M8 changes application code, read-only reporting SQL and tests; no migration is added. Verify the existing migration history, rebuild the application and rerun the full isolated Docker suite. Approved accounts now land on the dashboard; test counts, explicit admin team filters, mobile layout and ticket drill-downs. See [M8 implementation](m8_dashboard_reporting.md) for the commands and [verification evidence](../tests/results/m8_validation.md).

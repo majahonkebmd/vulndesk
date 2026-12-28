@@ -12,6 +12,7 @@ from .routes.admin_routes import bp as admin_bp
 from .routes.inventory_routes import bp as inventory_bp
 from .routes.catalog_routes import bp as catalog_bp
 from .routes.workflow_routes import bp as workflow_bp
+from .routes.dashboard import bp as dashboard_bp
 from .validation import range_label
 
 
@@ -33,6 +34,7 @@ def create_app(config=None) -> Flask:
     app.register_blueprint(inventory_bp)
     app.register_blueprint(catalog_bp)
     app.register_blueprint(workflow_bp)
+    app.register_blueprint(dashboard_bp)
     app.jinja_env.globals["range_label"] = range_label
     app.jinja_env.globals["csrf_token"] = auth.csrf_token
 
@@ -114,8 +116,7 @@ def create_app(config=None) -> Flask:
             return redirect(url_for("auth.login"))
         if g.actor["role"]=="pending":
             return render_template("pending.html")
-        teams=accounts.list_teams(g.conn)
-        return render_template("home.html",teams=teams)
+        return redirect(url_for("dashboard.index"))
 
     @app.get("/health")
     def health():

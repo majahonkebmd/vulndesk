@@ -27,3 +27,25 @@ a{color:#176a77}button:focus-visible,a:focus-visible,input:focus-visible,select:
 textarea{display:block;width:100%;font:inherit;resize:vertical;padding:.6rem .8rem;border:1px solid #afbbc6;border-radius:5px;min-height:5rem}
 textarea:focus-visible{outline:3px solid #dc9c2a;outline-offset:2px}
 hr{border:0;border-top:1px solid #dde4e8;margin:1.5rem 0}
+
+/* M8: responsive, offline dashboard; no external assets, scripts or inline styles. */
+.dashboard-heading{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1rem}
+.dashboard-heading h1{margin-bottom:.3rem}.dashboard-heading p{margin:0}
+.dashboard-filter{display:flex;align-items:end;gap:.65rem;flex-wrap:wrap;max-width:100%}
+.dashboard-filter label{min-width:12rem;margin:0;flex:1}
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:1.25rem 0}
+.metric-card{display:flex;flex-direction:column;gap:.25rem;min-width:0;background:white;border:1px solid #d8e1e6;border-top:4px solid #176a77;border-radius:8px;padding:1rem;color:#182b3a;text-decoration:none;overflow-wrap:anywhere}
+.metric-card span{font-weight:650}.metric-card strong{font-size:2rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.metric-card small{color:#506578}.metric-card:hover{background:#f4fbfc}.metric-alert{border-top-color:#b14c42}
+.severity-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.6rem;margin-top:1rem}
+.severity-card{display:flex;flex-direction:column;gap:.25rem;border:1px solid #d8e1e6;padding:.75rem;border-radius:6px;text-decoration:none;color:inherit}
+.severity-card strong{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.severity-card.severity-critical,.severity-card.severity-high{color:#922d2d}
+.severity-card.severity-medium{color:#795000}.severity-card.severity-low,.severity-card.severity-none{color:#275c37}
+.severity-card.severity-unknown{background:#edf2f5;color:#405568}
+.table-scroll{max-width:100%}.table-scroll:focus-visible{outline:3px solid #dc9c2a;outline-offset:2px}
+@media(max-width:760px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.severity-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:400px){.metric-grid,.severity-grid{gap:.5rem}.metric-card{padding:.75rem}.metric-card strong{font-size:1.65rem}.severity-card{padding:.5rem}.dashboard-filter{width:100%}.dashboard-filter label{min-width:0}nav{gap:.6rem;font-size:.9rem}}
+
+.table-hint{display:none}
+@media(max-width:650px){.table-hint{display:block;margin-bottom:0}}
